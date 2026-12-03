@@ -1372,9 +1372,31 @@
 
         .course-card {
             .pgn__card-wrapper-image-cap.horizontal {
-                min-width: 240px;
-                max-width: 240px;
+                display: block;
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
                 min-height: 0;
+
+                .pgn__card-image-cap {
+                    height: auto !important;
+                    object-fit: contain !important;
+                }
+
+                &.is-fallback,
+                &:has(img[src*="/logo."]),
+                &:has(img[src*="/logo-"]),
+                &:has(img[src*="/images/logo"]),
+                &:has(img[src*="/theming/"]) {
+                    min-height: 0;
+                    max-height: none;
+                    aspect-ratio: 16 / 9;
+
+                    .pgn__card-image-cap {
+                        height: 100% !important;
+                        object-fit: contain !important;
+                    }
+                }
             }
 
             .pgn__card-header {
