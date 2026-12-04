@@ -23,7 +23,7 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-2;
+    gap: brand.$spacing-4;
     margin-bottom: brand.$spacing-2;
   }
 
@@ -35,7 +35,8 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     color: brand.$text-color-muted;
     font-size: brand.$font-size-label;
     font-weight: brand.$font-weight-label;
-    letter-spacing: 2.6px;
+    letter-spacing: 0;
+    line-height: 1.6;
     text-transform: uppercase;
   }
 
@@ -44,9 +45,9 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     color: brand.$text-color;
     font-family: brand.$font-family-brand-display;
     font-size: clamp(32px, 2.9vw, 40px);
-    font-weight: brand.$font-weight-h1;
+    font-weight: 350;
     letter-spacing: -0.4px;
-    line-height: 1.14;
+    line-height: 1.5;
   }
 
   .ac-main {
@@ -196,7 +197,7 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     font-family: brand.$font-family-brand-ui;
     font-size: brand.$font-size-label;
     font-weight: brand.$font-weight-bold;
-    letter-spacing: 1.6px;
+    letter-spacing: 0;
     line-height: brand.$line-height-label;
     text-transform: uppercase;
   }
@@ -246,7 +247,7 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     margin: brand.$spacing-2 0 0;
     color: brand.$text-color-muted;
     font-size: brand.$font-size-caption;
-    line-height: 1.6;
+    line-height: 1.75;
   }
 
   .ac-form {
@@ -415,7 +416,7 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
 
   .ac-delete-action {
     justify-content: flex-start;
-    margin-top: brand.$spacing-2;
+    margin-top: brand.$spacing-4;
   }
 
   .ac-linked-row {
@@ -482,7 +483,11 @@ $account-sticky-offset: brand.$spacing-16; // 64px — matches .site-nav height 
     padding: brand.$footer-store-badge-icon-size brand.$spacing-8 brand.$spacing-6 + brand.$spacing-1;
     color: brand.$text-color-muted;
     font-size: brand.$font-size-caption;
-    line-height: 1.6;
+    line-height: 1.75;
+
+    p {
+      margin: 0 0 brand.$spacing-4;
+    }
 
     > :last-child {
       margin-bottom: 0;

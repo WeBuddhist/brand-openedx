@@ -214,6 +214,7 @@ nav[aria-label="breadcrumb"] li,
 // Outline section and sequence titles
 .outline-section-header,
 .outline-item-header,
+.outline-item-header .text-dark-500,
 .section-title,
 .sequence-title,
 .date-summary-text,
@@ -223,14 +224,30 @@ nav[aria-label="breadcrumb"] li,
 .sidebar-xblock-wrapper,
 // Course title heading in page title
 .course-title,
-// All headings in course content
-h1, h2, h3, h4, h5, h6,
-.h1, .h2, .h3, .h4, .h5, .h6,
-// Page header and main section titles
-.page-header,
-.page-header h1,
 .sequence-header {
     font-family: $learning-author-font !important;
+}
+
+// Headings inside courseware and user-authored content (scoped so static UI
+// headings like alerts and sidebar panels stay in Noto Serif Tibetan)
+:is(.user-content, .xblock-content, .xblock, .xblock-student-view, .vert, .course-content, .discussion-post, .discussion-comment, .user-generated-content) {
+    h1, h2, h3, h4, h5, h6,
+    .h1, .h2, .h3, .h4, .h5, .h6 {
+        font-family: $learning-author-font !important;
+    }
+}
+
+// Prebuilt platform UI inside XBlock iframes (video player controls, staff
+// debug panel, and action links) must stay in Noto Serif Tibetan.
+.xblock-student-view .instructor-info-action,
+.xblock .instructor-info-action,
+.video-controls,
+.video-controls *,
+.video-wrapper .video-error,
+.video-wrapper .sr,
+.staff-debug,
+.staff-debug * {
+    font-family: brand.$font-family-brand-ui !important;
 }
 
 // Increase font sizes for section and subsection titles (since Jomolhari can look small)
@@ -599,10 +616,14 @@ h1, h2, h3, h4, h5, h6,
 #root [data-learner-type] .course-home-title {
     margin: 0;
     color: brand.$text-color;
-    font-family: brand.$font-family-brand-display !important;
+    font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display !important;
     font-size: clamp(30px, 4vw, 44px);
     font-weight: brand.$font-weight-body;
     line-height: 1.5;
+}
+
+#root .course-header-title {
+    font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display !important;
 }
 
 #root .course-title-tibetan {
@@ -675,6 +696,7 @@ h1, h2, h3, h4, h5, h6,
         width: auto;
         min-width: 0;
         margin-top: 0;
+        overflow: visible;
     }
 
     .pgn__card-header-title-md {
@@ -683,7 +705,7 @@ h1, h2, h3, h4, h5, h6,
         font-family: brand.$font-family-brand-display;
         font-size: 26px;
         font-weight: brand.$font-weight-medium;
-        line-height: 1.3;
+        line-height: 1.6;
     }
 
     .pgn__card-header-actions {
@@ -906,7 +928,7 @@ h1, h2, h3, h4, h5, h6,
     .section-title {
         color: brand.$text-color;
         font-size: 19px;
-        line-height: 1.75;
+        line-height: 2;
     }
 
     // The +/- toggle as a round outlined button.
@@ -954,7 +976,7 @@ h1, h2, h3, h4, h5, h6,
     .sequence-title {
         color: brand.$secondary;
         font-size: 15px;
-        line-height: 1.55;
+        line-height: 1.9;
     }
 
     a.sequence-title {
