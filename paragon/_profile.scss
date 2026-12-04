@@ -12,7 +12,7 @@
 @mixin pf-eyebrow($font-size) {
   font-size: $font-size;
   font-weight: 700;
-  letter-spacing: 2.2px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: brand.$color-clay;
 }
@@ -265,7 +265,7 @@
 
   .pf-h2 {
     font-family: brand.$font-family-brand-display;
-    font-weight: 300;
+    font-weight: 350;
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.1;
     color: brand.$color-espresso;

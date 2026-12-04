@@ -6,6 +6,7 @@
 //   4. Advanced settings values
 //   5. Studio header
 //   6. Empty course outline ("Create with a tool" menu)
+//   7. Course outline card titles (section, subsection, unit)
 @use "./variables" as brand;
 
 
@@ -1518,6 +1519,65 @@
         content: "";
         flex: 1;
         border-top: 1px solid brand.$color-dusk;
+    }
+}
+
+
+// ============================================================================
+// 7. Course outline card titles
+// ============================================================================
+
+// Course-authored section, subsection, and unit titles are 1-line clamped
+// (.truncate-1-line) inside .item-card-header__title-btn (height: 1.5rem) with
+// headings line-height (~1.2), which clips tall scripts such as Tibetan.
+// #root lifts specificity above frontend-app-authoring's later-loaded card CSS.
+#root {
+    .item-card-header .item-card-header__title-btn {
+        height: auto;
+    }
+
+    .section-card .section-card-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+        line-height: 2;
+    }
+
+    .subsection-card .subsection-card-title,
+    .unit-card .unit-card-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+        line-height: 1.9;
+    }
+
+    // Creator-authored text inputs and rich editors use Jomolhari for Tibetan.
+    input[type="text"],
+    textarea,
+    [contenteditable="true"] {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+    }
+
+    .sub-header-title {
+        font-weight: 350;
+        line-height: 1.6;
+
+        .sub-header-title-subtitle {
+            display: block;
+            margin-bottom: brand.$spacing-1;
+            letter-spacing: 0;
+            line-height: 1.6;
+        }
+    }
+
+    // Pages like Schedule & Details render <header><span class="small">...</span><h2>...</h2></header>
+    // instead of SubHeader's .sub-header-title.
+    header > span.small:has(+ h2) {
+        display: block;
+        letter-spacing: 0;
+        line-height: 1.6;
+    }
+
+    header > span.small + h2 {
+        margin-top: brand.$spacing-3;
+        font-weight: 350;
+        line-height: 1.6;
     }
 }
 

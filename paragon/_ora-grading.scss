@@ -44,3 +44,27 @@
     // drop margin-top: auto if main already flex: 1 (pick one strategy)
   }
 }
+
+// ORA submissions, prompts, rubric criteria, and grader feedback use Jomolhari
+// for Tibetan characters while static UI controls keep Noto Serif Tibetan.
+#root main[data-testid="main"],
+.pgn__modal-content {
+  .user-generated-content,
+  .xblock-student-view,
+  [class*="submission"],
+  [class*="response"],
+  [class*="prompt"],
+  [class*="rubric"],
+  [class*="feedback"],
+  textarea,
+  [contenteditable="true"] {
+    font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+  }
+
+  button,
+  .btn,
+  th,
+  label {
+    font-family: brand.$font-family-brand-ui;
+  }
+}
