@@ -51,16 +51,23 @@
 .pgn__modal-content {
   .user-generated-content,
   .xblock-student-view,
-  [class*="submission"],
-  [class*="response"],
-  [class*="prompt"],
-  [class*="rubric"],
-  [class*="feedback"],
+  .prompt-display,
+  .response-display-text-content,
+  .criteria-title,
+  .rubric-criteria,
+  .criterion-feedback,
+  .rubric-feedback,
   textarea,
   [contenteditable="true"] {
     font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
   }
 
+  .submissions-table,
+  .empty-submission,
+  .submission-navigation,
+  .submission-files-title,
+  .feedback-error-msg,
+  .pgn__card-header-title,
   button,
   .btn,
   th,
