@@ -1023,10 +1023,12 @@ $ds-report-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         > span:first-child {
             display: block;
             overflow: hidden;
+            padding-block: 2px;
             color: brand.$text-color !important;
+            font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
             font-size: $ds-font-size-title;
             font-weight: brand.$font-weight-semibold !important;
-            line-height: $ds-line-height-title;
+            line-height: 2;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -1035,10 +1037,13 @@ $ds-report-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             display: -webkit-box;
             overflow: hidden;
             margin-top: 3px;
+            padding-block: 0;
             color: brand.$text-color-primary !important;
+            font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
             font-size: $ds-font-size-meta;
             font-weight: brand.$font-weight-body !important;
-            line-height: $ds-line-height-excerpt;
+            line-height: 2;
+            max-height: calc(2em * 2);
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
         }
@@ -3279,6 +3284,50 @@ body.text-editor,
     #main:not(:has(.header-action-bar.border-bottom)) .post-form .d-flex.flex-row.flex-wrap:has(label[for^="post-type-"]) > label[for^="post-type-"] {
         flex: 0 1 250px !important;
         max-width: 250px !important;
+    }
+}
+
+// User-generated discussion content (posts, comments, titles, editor inputs)
+// uses Jomolhari for Tibetan characters while static UI controls keep Noto Serif Tibetan.
+#main {
+    .discussion-post,
+    .post-card-comment,
+    .discussion-comment,
+    .user-generated-content,
+    .editor-content,
+    .post-form input[type="text"],
+    .post-form textarea,
+    .post-form [contenteditable="true"] {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+    }
+
+    .discussion-post,
+    .post-card-comment {
+        h1, h2, h3, h4, h5, h6,
+        .h1, .h2, .h3, .h4, .h5, .h6 {
+            font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display;
+        }
+
+        button,
+        .btn,
+        [data-testid="post-footer"],
+        .badge {
+            font-family: brand.$font-family-brand-ui;
+        }
+    }
+
+    // Prevent stacked Tibetan glyphs in floating-label selects (e.g. Topic area)
+    // and floating labels from clipping vertically.
+    .has-floating-label select.form-control {
+        height: auto !important;
+        min-height: 3.35rem !important;
+        padding-top: 1.35rem !important;
+        padding-bottom: 0.45rem !important;
+        line-height: 1.8 !important;
+    }
+
+    .has-floating-label .pgn__form-control-floating-label-text {
+        line-height: 1.4 !important;
     }
 }
 
