@@ -1522,6 +1522,67 @@
     }
 }
 
+// Above an outline that has sections: "Keep building your course" and one
+// "Use a tool" button whose menu (the same .create-tools-menu items) lists the
+// tools that keep building it (src/plugin-slots/CourseOutlineToolsSlot).
+// A flat parchment panel in the brand's warm tones (like the empty outline's
+// box and the menu itself), so it reads as a toolbar above the section cards
+// rather than as one more card: no shadow, a hairline border, and the tools'
+// sparkle in the same tinted square as the menu items.
+.outline-tools-banner {
+    border: 1px solid brand.$color-dusk !important;
+    border-radius: brand.$border-radius-lg !important;
+    background: brand.$color-parchment !important;
+    box-shadow: none !important;
+}
+
+.outline-tools-banner__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    padding: brand.$spacing-4 brand.$spacing-6 !important;
+}
+
+.outline-tools-banner__icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-sand;
+    color: brand.$color-deep-saffron;
+}
+
+.outline-tools-banner__text {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.outline-tools-banner__title {
+    color: brand.$color-espresso;
+    font-family: brand.$font-family-brand-ui;
+    font-size: brand.$font-size-h4;
+    font-weight: brand.$font-weight-semibold;
+    line-height: brand.$line-height-h4;
+}
+
+.outline-tools-banner__subtitle {
+    color: brand.$text-color-muted;
+    font-family: brand.$font-family-brand-ui;
+    font-size: brand.$font-size-caption;
+    line-height: brand.$line-height-caption;
+}
+
+// The button keeps to the right; on a narrow screen it goes under the text.
+.outline-tools-banner__menu {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
 
 // ============================================================================
 // 7. Course outline card titles

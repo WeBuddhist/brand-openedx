@@ -1643,6 +1643,35 @@ $recording-voice-colours: (
     border: 0;
 }
 
+// "SherabAI split this recording into N sections" and the "Make it one section" switch, above the sections.
+.recording-shape__sectioning {
+    display: flex;
+    flex-wrap: wrap;
+    gap: brand.$spacing-2 brand.$spacing-4;
+    align-items: center;
+    padding: brand.$spacing-3 brand.$spacing-4;
+    border: 1px solid brand.$color-dusk;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-parchment;
+
+    .form-group,
+    .pgn__form-switch {
+        margin: 0;
+    }
+}
+
+.recording-shape__split {
+    flex: 1 1 16rem;
+    margin: 0;
+}
+
+.recording-shape__split-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: brand.$text-color-muted;
+    font-size: brand.$font-size-caption;
+}
+
 .recording-shape__section {
     overflow: hidden;
     border: 1px solid brand.$color-dusk;
@@ -1988,5 +2017,7 @@ $recording-voice-colours: (
 
 .recording-ready__actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: brand.$spacing-3;
     justify-content: flex-end;
 }
