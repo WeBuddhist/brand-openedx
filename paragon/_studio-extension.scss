@@ -1832,6 +1832,8 @@ $recording-voice-colours: (
 // Every part of an open lesson starts in line with the lesson's title; the drag handles sit in the space to the
 // left of that line, under the lesson's tick box.
 $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space after it
+$shape-remove: brand.$minimum-touch-target; // a row's remove button: as tall as its field
+$shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 
 .recording-shape .form-control {
     @extend %recording-field;
@@ -1972,11 +1974,12 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     margin: brand.$spacing-4 0 0 $shape-indent;
 }
 
-// The summary, the transcript and the reset question end where the other fields do, at the column of × buttons.
+// The main content, the transcript and the reset question end where the other fields do, at the column of
+// remove buttons.
 .recording-shape__details > .pgn__form-group,
 .recording-shape__details > .recording-shape__transcript,
 .recording-shape__details > .recording-shape__confirm {
-    margin-right: calc(2rem + #{brand.$spacing-1});
+    margin-right: $shape-remove + $shape-remove-gap;
     margin-bottom: 0;
 }
 
@@ -2047,13 +2050,13 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     line-height: brand.$line-height-caption;
 }
 
-// A key point, reflection question, practice question or option: the field, then its ×.
+// A key point, reflection question, practice question or option: the field, then its remove button.
 .recording-shape__item,
 .recording-shape__option {
     position: relative;
     display: flex;
     align-items: center;
-    gap: brand.$spacing-1;
+    gap: $shape-remove-gap;
 
     > .pgn__form-control-decorator-group {
         flex: 1;
@@ -2061,33 +2064,42 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     }
 }
 
-// A row's buttons (the drag handle and ×): the brand's quiet row actions, half there until the row is pointed
-// at or tabbed into, as in Studio's schedule table.
+// A row's remove button: the platform's (as on the wishlist), an outlined bin in a white square as tall as the
+// field beside it, turning red when pointed at. An empty slot of the same size where a row can't be removed (the
+// right answer), so every row's field ends at the same place.
 .recording-shape__row-actions {
     display: flex;
     flex: none;
-
-    .btn-icon,
-    .recording-shape__action-gap {
-        width: 2rem;
-        min-width: 2rem;
-        height: 2rem;
-        min-height: 2rem;
-    }
-
-    .btn-icon {
-        opacity: 0.5;
-        transition: opacity brand.$interaction-transition, background-color brand.$interaction-transition;
-
-        .pgn__icon {
-            width: 1.125rem;
-            height: 1.125rem;
-        }
-    }
 }
 
 .recording-shape__action-gap {
     display: block;
+    width: $shape-remove;
+    height: $shape-remove;
+}
+
+.recording-shape__remove.btn-icon {
+    width: $shape-remove;
+    min-width: $shape-remove;
+    height: $shape-remove;
+    min-height: $shape-remove;
+    border: 1.5px solid brand.$border-color !important;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-white;
+    color: brand.$text-color-muted;
+    transition: color brand.$interaction-transition, border-color brand.$interaction-transition,
+        background-color brand.$interaction-transition;
+
+    &:hover:not(:disabled) {
+        border-color: brand.$color-danger-border !important;
+        background: brand.$danger-bg;
+        color: brand.$color-danger;
+    }
+
+    .pgn__icon {
+        width: 17px;
+        height: 17px;
+    }
 }
 
 // The handle a key point, question or reflection question is dragged by: left of the row, under the lesson's
@@ -2128,12 +2140,10 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     }
 }
 
+// The drag handle: half there until its row is pointed at or tabbed into, as in Studio's schedule table.
 .recording-shape__item:hover,
 .recording-shape__item:focus-within,
-.recording-shape__option:hover,
-.recording-shape__option:focus-within,
 .recording-shape__question:hover {
-    .recording-shape__row-actions .btn-icon,
     .recording-shape__grip {
         opacity: 1;
     }
@@ -2211,13 +2221,9 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     list-style: none;
 }
 
-// The radio button marks the right answer.
-.recording-shape__option {
-    gap: brand.$spacing-3;
-
-    .recording-shape__row-actions {
-        margin-left: -#{brand.$spacing-2}; // the same gap before the × as on the other rows
-    }
+// The radio button marks the right answer; a little more room after it than before the remove button.
+.recording-shape__option .recording-radio {
+    margin-right: brand.$spacing-1;
 }
 
 .recording-shape__explain {
@@ -2225,8 +2231,8 @@ $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space aft
     flex-direction: column;
     gap: brand.$spacing-1;
     margin-top: brand.$spacing-1;
-    // In line with the other fields: ends where the × column starts.
-    margin-right: calc(2rem + #{brand.$spacing-1});
+    // In line with the other fields: ends where the column of remove buttons starts.
+    margin-right: $shape-remove + $shape-remove-gap;
 }
 
 .recording-shape__explain-label {
