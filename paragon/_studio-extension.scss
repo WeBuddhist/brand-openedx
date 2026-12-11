@@ -15,10 +15,23 @@
 $recording-font-ui: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
 $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-display;
 
+// The tool's colours, from the brand palette but not its browns, so the screens aren't a brown wash: the brand's
+// dharma teal (its link and secondary colour) for what can be pressed or is active (links, ticked boxes, the step on
+// screen, the player); its saffron for the main button and a field being typed in; its warm grey for secondary
+// text; quiet greys mixed from that warm grey for lines and panels; espresso stays the text colour.
+$rc-accent: brand.$color-dharma-teal;
+$rc-accent-hover: brand.$secondary-hover;
+$rc-tint: brand.$info-bg;
+$rc-tint-strong: color.mix(brand.$color-dharma-teal, brand.$color-white, 18%);
+$rc-text-soft: brand.$color-warm-gray;
+$rc-line-strong: color.mix(brand.$color-warm-gray, brand.$color-white, 40%);
+$rc-line: color.mix(brand.$color-warm-gray, brand.$color-white, 16%);
+$rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
+
 // Every screen of the tool sits in the same card, so moving from step to step only changes what is in it.
 %recording-card {
     padding: brand.$spacing-6 brand.$spacing-8;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-lg;
     background: brand.$color-white;
     color: brand.$color-espresso;
@@ -41,12 +54,12 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 
 // The tool's pieces, defined once so every screen draws them the same way.
 
-// A text box: white, a bark line, the brand's 44px height; saffron when pointed at, and a soft saffron ring
+// A text box: white, a grey line, the brand's 44px height; saffron when pointed at, and a soft saffron ring
 // while typing in it.
 %recording-field {
     min-height: brand.$minimum-touch-target;
     padding: brand.$spacing-2 brand.$spacing-3;
-    border: 1px solid brand.$color-bark;
+    border: 1px solid $rc-line-strong;
     border-radius: brand.$border-radius-md;
     background: brand.$color-white;
     box-shadow: none;
@@ -74,10 +87,10 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     align-items: center;
     gap: 2px;
     padding: 2px 10px 2px 4px;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-full;
     background: brand.$color-white;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
@@ -87,7 +100,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 
     &:hover {
         border-color: brand.$color-saffron;
-        background: brand.$color-parchment;
+        background: $rc-tint;
     }
 
     &:focus-visible {
@@ -107,8 +120,8 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 @mixin recording-play-pill-active {
     &,
     &:hover {
-        border-color: brand.$color-deep-saffron;
-        background: brand.$color-deep-saffron;
+        border-color: $rc-accent;
+        background: $rc-accent;
         color: brand.$color-white;
     }
 }
@@ -138,13 +151,39 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
         font-family: $recording-font-ui;
     }
 
+    // The brand draws link buttons and outlined buttons deep saffron (with !important); in the tool they are teal,
+    // like its other actions.
+    .btn-link {
+        color: $rc-accent !important;
+
+        &:hover:not(:disabled) {
+            color: $rc-accent-hover !important;
+        }
+    }
+
+    .btn-secondary,
+    .btn-outline,
+    .btn-outline-primary,
+    .btn-outline-secondary {
+        border-color: $rc-accent !important;
+        color: $rc-accent !important;
+
+        &:hover:not(:disabled, .disabled),
+        &:active:not(:disabled, .disabled),
+        &[aria-expanded="true"] {
+            border-color: $rc-accent-hover !important;
+            color: $rc-accent-hover !important;
+            background: brand.$ghost-hover-bg !important;
+        }
+    }
+
     // The steps down the left, each step's screen beside them (as wide as the tool's one column used to be).
     &.container-lg {
         max-width: 1160px;
     }
 
     // Tick boxes, radio buttons and switches on every screen of the tool, in the brand's colours rather than
-    // Paragon's navy: a deep-brown outline, filled deep saffron when on; the brand's teal ring for the keyboard.
+    // Paragon's navy: a warm-grey outline, filled teal when on; the brand's teal ring for the keyboard.
     .pgn__form-checkbox-input,
     .recording-radio {
         flex: none;
@@ -152,7 +191,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
         min-width: 20px;
         height: 20px;
         margin: 0;
-        border: 2px solid brand.$color-deep-brown;
+        border: 2px solid $rc-text-soft;
         background-color: brand.$color-white;
         background-image: none;
         box-shadow: none;
@@ -165,7 +204,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
         }
 
         &:hover:not(:disabled) {
-            border-color: brand.$color-deep-saffron;
+            border-color: $rc-accent;
         }
 
         &:focus {
@@ -179,8 +218,8 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
         }
 
         &:checked {
-            border-color: brand.$color-deep-saffron;
-            background-color: brand.$color-deep-saffron;
+            border-color: $rc-accent;
+            background-color: $rc-accent;
         }
 
         &:disabled {
@@ -200,28 +239,28 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
         }
     }
 
-    // A radio button: a ring, with a deep-saffron dot (and a white gap round it) when chosen.
+    // A radio button: a ring, with a teal dot (and a white gap round it) when chosen.
     .recording-radio {
         border-radius: 50%;
 
         &:checked {
             background-color: brand.$color-white;
-            box-shadow: inset 0 0 0 3px brand.$color-white, inset 0 0 0 10px brand.$color-deep-saffron;
+            box-shadow: inset 0 0 0 3px brand.$color-white, inset 0 0 0 10px $rc-accent;
         }
     }
 
-    // A switch: sand with a deep-saffron knob when off, deep saffron with a white knob when on.
+    // A switch: pale blue with a teal knob when off, teal with a white knob when on.
     .pgn__form-switch-input {
         width: 2.25rem;
         height: 1.25rem;
         border: 0;
-        background-color: brand.$color-sand;
-        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%236B3300'/%3e%3c/svg%3e");
+        background-color: $rc-tint;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230C4E68'/%3e%3c/svg%3e");
         box-shadow: none;
         cursor: pointer;
 
         &:checked {
-            background-color: brand.$color-deep-saffron;
+            background-color: $rc-accent;
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FFFFFF'/%3e%3c/svg%3e");
         }
 
@@ -262,7 +301,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     gap: brand.$spacing-4;
     margin-bottom: brand.$spacing-8;
     padding-bottom: brand.$spacing-6;
-    border-bottom: 1px solid brand.$color-dusk;
+    border-bottom: 1px solid $rc-line;
 }
 
 .course-from-recording__mark {
@@ -273,7 +312,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     width: 3rem;
     height: 3rem;
     border-radius: brand.$border-radius-lg;
-    background: brand.$color-deep-saffron;
+    background: $rc-accent;
     color: brand.$color-white;
 
     .pgn__icon {
@@ -316,7 +355,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     align-items: flex-start;
     gap: 6px;
     margin: brand.$spacing-2 0 0;
-    color: brand.$color-deep-brown;
+    color: brand.$color-espresso;
     font-family: $recording-font-ui;
     font-size: 1rem;
     font-weight: brand.$font-weight-medium;
@@ -328,7 +367,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     height: 1.125rem;
     // Level with the name's first line.
     margin-top: 0.1875rem;
-    color: brand.$color-terracotta;
+    color: $rc-accent;
 }
 
 .course-from-recording__course-name {
@@ -372,7 +411,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     min-width: 21.5rem; // each action's name and note on one line
     margin-top: 4px;
     padding: brand.$spacing-1;
-    border: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 70%);
+    border: 1px solid color.mix($rc-line, brand.$color-white, 70%);
     border-radius: brand.$border-radius-lg;
     background: brand.$color-white;
     box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
@@ -391,7 +430,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 
     &:hover,
     &:focus {
-        background: brand.$color-parchment;
+        background: $rc-tint;
         color: brand.$color-espresso;
         outline: none;
     }
@@ -401,7 +440,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     }
 
     &:active {
-        background: brand.$color-sand;
+        background: $rc-tint;
         color: brand.$color-espresso;
     }
 
@@ -433,8 +472,8 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     width: 2.25rem;
     height: 2.25rem;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-linen;
-    color: brand.$color-terracotta;
+    background: $rc-tint;
+    color: $rc-accent;
 
     .pgn__icon {
         width: 20px;
@@ -456,13 +495,13 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 }
 
 .recording-more__description {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: 0.8125rem;
     line-height: 1.35;
 }
 
 .course-from-recording__placeholder {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-family: $recording-font-ui;
     font-size: brand.$font-size-caption + 2;
 }
@@ -486,7 +525,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 
 .recording-upload__section--footer {
     padding-top: brand.$spacing-4;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-upload__heading {
@@ -503,9 +542,9 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     align-items: center;
     gap: brand.$spacing-1;
     padding: brand.$spacing-8 brand.$spacing-4;
-    border: 1px dashed brand.$color-bark;
+    border: 1px dashed $rc-line-strong;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
     text-align: center;
     cursor: pointer;
     transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition;
@@ -513,7 +552,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     &:hover,
     &--active {
         border-color: brand.$color-saffron;
-        background: brand.$color-sand;
+        background: $rc-tint;
     }
 
     &:focus-visible {
@@ -529,7 +568,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 .recording-upload__drop-icon {
     width: 32px;
     height: 32px;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
 }
 
 .recording-upload__drop-prompt {
@@ -539,7 +578,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 }
 
 .recording-upload__drop-rules {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -548,9 +587,9 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     align-items: center;
     gap: brand.$spacing-3;
     padding: brand.$spacing-3 brand.$spacing-4;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
 }
 
 // A recording kept when starting over: not uploaded again.
@@ -558,7 +597,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     flex-shrink: 0;
     margin-left: auto;
     padding: 0;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font-size: brand.$font-size-caption;
 }
 
@@ -568,14 +607,14 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
     padding: brand.$spacing-3 brand.$spacing-4;
     border-left: 3px solid brand.$color-saffron;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
     color: brand.$color-espresso;
     font-size: brand.$font-size-caption;
 }
 
 .recording-upload__file-icon {
     flex-shrink: 0;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
 }
 
 .recording-upload__file-text {
@@ -598,7 +637,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 .recording-upload__help,
 .recording-upload__note,
 .recording-upload__progress-hint {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-weight: brand.$font-weight-body;
 }
@@ -685,7 +724,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 
 .recording-failed__help {
     margin-bottom: brand.$spacing-4;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -720,8 +759,8 @@ $step-line: 2px;
 }
 
 // A dot for each step on one unbroken line, like a path walked so far: done steps are a pale green with a green
-// tick, and the line between them a soft green; the step on screen is filled deep saffron with a soft halo; the
-// steps still to come, and the line to them, are the soft dusk.
+// tick, and the line between them a soft green; the step on screen is filled teal with a pale blue halo; the
+// steps still to come, and the line to them, are a light grey.
 .recording-steps {
     margin: 0;
     padding: 0;
@@ -735,7 +774,7 @@ $step-line: 2px;
     align-items: center;
     gap: brand.$spacing-3;
     min-height: $step-dot;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: 0.9375rem;
     line-height: 1.3;
 
@@ -751,7 +790,7 @@ $step-line: 2px;
         left: calc((#{$step-dot} - #{$step-line}) / 2);
         width: $step-line;
         height: calc(#{$step-gap} + #{$step-dot});
-        background: brand.$color-dusk;
+        background: $rc-line;
     }
 }
 
@@ -764,10 +803,10 @@ $step-line: 2px;
     justify-content: center;
     width: $step-dot;
     height: $step-dot;
-    border: 1.5px solid brand.$color-dusk;
+    border: 1.5px solid $rc-line;
     border-radius: brand.$border-radius-full;
     background: brand.$color-white;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-label;
     font-variant-numeric: lining-nums tabular-nums;
     font-weight: brand.$font-weight-semibold;
@@ -798,9 +837,9 @@ $step-line: 2px;
     font-weight: brand.$font-weight-semibold;
 
     .recording-steps__number {
-        border-color: brand.$color-deep-saffron;
-        background: brand.$color-deep-saffron;
-        box-shadow: 0 0 0 4px brand.$color-blush;
+        border-color: $rc-accent;
+        background: $rc-accent;
+        box-shadow: 0 0 0 4px $rc-tint;
         color: brand.$color-white;
     }
 }
@@ -866,7 +905,7 @@ $step-line: 2px;
     width: 44px;
     height: 44px;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
 
     span {
         width: 4px;
@@ -884,7 +923,7 @@ $step-line: 2px;
 
 // Waiting in the queue: the bars keep moving, slower and quieter, so the page never looks frozen.
 .recording-processing--queued .recording-processing__activity span {
-    background: brand.$color-bark;
+    background: $rc-line-strong;
     animation-duration: 2.4s;
 }
 
@@ -904,7 +943,7 @@ $step-line: 2px;
 .recording-processing__recording {
     margin: 2px 0 0;
     overflow: hidden;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -928,7 +967,7 @@ $step-line: 2px;
     height: 8px;
     overflow: hidden;
     border-radius: brand.$border-radius-full;
-    background: brand.$color-sand;
+    background: $rc-tint;
 }
 
 // The width is set by the screen from the step's progress.
@@ -1007,7 +1046,7 @@ $step-line: 2px;
 // The part being worked on: a small turning ring.
 .recording-processing__stage--current {
     .recording-processing__marker {
-        border: 2px solid brand.$color-sand;
+        border: 2px solid $rc-tint;
         border-top-color: brand.$color-saffron;
         animation: recording-processing-turn 0.9s linear infinite;
     }
@@ -1028,11 +1067,11 @@ $step-line: 2px;
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: brand.$color-dusk;
+        background: $rc-line;
     }
 
     .recording-processing__stage-name {
-        color: brand.$text-color-muted;
+        color: $rc-text-soft;
     }
 }
 
@@ -1043,7 +1082,7 @@ $step-line: 2px;
     margin: 0;
     padding: brand.$spacing-3 brand.$spacing-4;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
     color: brand.$color-espresso;
     font-size: brand.$font-size-caption;
 }
@@ -1052,7 +1091,7 @@ $step-line: 2px;
     flex: 0 0 auto;
     width: 18px;
     height: 18px;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1092,7 +1131,7 @@ $recording-voice-colours: (
 
 .recording-voices__intro {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
 }
 
 // One shared player, driven by the sample buttons.
@@ -1131,8 +1170,8 @@ $recording-voice-colours: (
     &--silence {
         background: repeating-linear-gradient(
             -45deg,
-            brand.$color-linen 0 5px,
-            brand.$color-dusk 5px 7px
+            $rc-panel 0 5px,
+            $rc-line 5px 7px
         );
         // Darker than the usual muted grey: the stripes behind it are light and dark.
         color: brand.$color-warm-gray;
@@ -1191,7 +1230,7 @@ $recording-voice-colours: (
         }
 
         &--silence {
-            background: brand.$color-linen;
+            background: $rc-panel;
         }
     }
 
@@ -1223,10 +1262,10 @@ $recording-voice-colours: (
     }
 
     .recording-voices__block--silence {
-        fill: brand.$color-dusk;
+        fill: $rc-line;
 
         .recording-voices__block-name {
-            color: brand.$text-color-muted;
+            color: $rc-text-soft;
         }
     }
 }
@@ -1246,7 +1285,7 @@ $recording-voice-colours: (
     position: relative;
     height: 22px;
     margin-top: 2px;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
@@ -1266,7 +1305,7 @@ $recording-voice-colours: (
         left: 50%;
         width: 1px;
         height: 4px;
-        background: brand.$color-bark;
+        background: $rc-line-strong;
     }
 
     &:first-child {
@@ -1296,10 +1335,10 @@ $recording-voice-colours: (
     column-gap: brand.$spacing-4;
     row-gap: brand.$spacing-2;
     padding: brand.$spacing-4 0;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
 
     &:last-child {
-        border-bottom: 1px solid brand.$color-dusk;
+        border-bottom: 1px solid $rc-line;
     }
 
     @media (max-width: 640px) {
@@ -1363,7 +1402,7 @@ $recording-voice-colours: (
 }
 
 .recording-voices__meta {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
 }
@@ -1372,7 +1411,7 @@ $recording-voice-colours: (
     padding: 0;
     border: 0;
     background: none;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -1400,11 +1439,11 @@ $recording-voice-colours: (
     width: 100%;
     height: 44px;
     padding: 0 14px;
-    border: 1px solid brand.$color-bark;
+    border: 1px solid $rc-line-strong;
     border-radius: 8px;
     background: brand.$color-white;
     box-shadow: none;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-family: $recording-font-ui;
     font-size: brand.$font-size-body;
     font-weight: brand.$font-weight-body;
@@ -1413,8 +1452,8 @@ $recording-voice-colours: (
     // The caret.
     &::after {
         margin-left: brand.$spacing-2;
-        border-top-color: brand.$color-deep-saffron;
-        color: brand.$color-deep-saffron;
+        border-top-color: $rc-accent;
+        color: $rc-accent;
     }
 
     &:hover,
@@ -1422,7 +1461,7 @@ $recording-voice-colours: (
     &[aria-expanded="true"] {
         border-color: brand.$color-saffron;
         background: brand.$color-white;
-        color: brand.$text-color-muted;
+        color: $rc-text-soft;
     }
 
     // No ring when clicked with the mouse; the brand's focus ring (not the default blue) for keyboard users.
@@ -1439,8 +1478,8 @@ $recording-voice-colours: (
 
     // Once chosen, the answer reads as an answer, not a placeholder.
     &.recording-voices__who-toggle--chosen {
-        border-color: brand.$color-deep-saffron;
-        background: brand.$color-parchment;
+        border-color: $rc-accent;
+        background: $rc-tint;
         color: brand.$color-espresso;
         font-weight: brand.$font-weight-medium;
     }
@@ -1454,7 +1493,7 @@ $recording-voice-colours: (
     min-width: 100%;
     margin-top: 4px;
     padding: 6px;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: 10px;
     background: brand.$color-white;
     box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
@@ -1473,7 +1512,7 @@ $recording-voice-colours: (
 
     &:hover,
     &:focus {
-        background: brand.$color-parchment;
+        background: $rc-tint;
         color: brand.$color-espresso;
         outline: none;
     }
@@ -1485,7 +1524,7 @@ $recording-voice-colours: (
     // The chosen one: a tick, not Bootstrap's blue fill.
     &.active,
     &:active {
-        background: brand.$color-sand;
+        background: $rc-tint;
         color: brand.$color-espresso;
     }
 }
@@ -1501,7 +1540,7 @@ $recording-voice-colours: (
 }
 
 .recording-voices__who-outcome {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: 0.8125rem;
 }
 
@@ -1509,7 +1548,7 @@ $recording-voice-colours: (
     flex: 0 0 auto;
     width: 20px;
     height: 20px;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
 }
 
 .recording-voices__error {
@@ -1539,11 +1578,11 @@ $recording-voice-colours: (
     justify-content: space-between;
     gap: 12px;
     padding-top: 18px;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-voices__summary {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -1575,8 +1614,8 @@ $recording-voice-colours: (
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: brand.$color-parchment;
-    color: brand.$color-deep-saffron;
+    background: $rc-panel;
+    color: $rc-accent;
 }
 
 .recording-start-over__title {
@@ -1585,7 +1624,7 @@ $recording-voice-colours: (
 
 .recording-start-over__file {
     margin: 2px 0 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     overflow-wrap: anywhere;
 }
@@ -1637,8 +1676,8 @@ $recording-voice-colours: (
     margin: 0;
     padding: brand.$spacing-3 brand.$spacing-4;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
-    color: brand.$color-deep-saffron;
+    background: $rc-panel;
+    color: $rc-accent;
     font-size: brand.$font-size-caption;
 }
 
@@ -1681,7 +1720,7 @@ $recording-voice-colours: (
     gap: brand.$spacing-3;
     margin: 0;
     padding: brand.$spacing-4;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
     background: brand.$color-white;
     cursor: pointer;
@@ -1700,7 +1739,7 @@ $recording-voice-colours: (
 
     &--selected {
         border-color: brand.$color-saffron;
-        background: brand.$color-parchment;
+        background: $rc-tint;
         box-shadow: inset 0 0 0 1px brand.$color-saffron;
     }
 
@@ -1718,12 +1757,12 @@ $recording-voice-colours: (
     width: 36px;
     height: 36px;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-linen;
-    color: brand.$color-terracotta;
+    background: $rc-tint;
+    color: $rc-accent;
 
     .recording-start-over__card--selected & {
         background: brand.$color-white;
-        color: brand.$color-deep-saffron;
+        color: $rc-accent;
     }
 }
 
@@ -1741,7 +1780,7 @@ $recording-voice-colours: (
 }
 
 .recording-start-over__card-help {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     line-height: 1.4;
 }
@@ -1770,14 +1809,14 @@ $recording-voice-colours: (
     justify-content: flex-end;
     gap: brand.$spacing-3;
     padding-top: 20px;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-start-over__cancel.btn {
     color: brand.$color-espresso;
 
     &:hover {
-        background: brand.$color-linen;
+        background: $rc-tint;
         color: brand.$color-espresso;
     }
 }
@@ -1807,7 +1846,7 @@ $recording-voice-colours: (
 
 .recording-transcript__intro {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -1829,12 +1868,12 @@ $recording-voice-colours: (
     align-items: center;
     gap: brand.$spacing-2 brand.$spacing-6;
     padding-bottom: brand.$spacing-3;
-    border-bottom: 1px solid brand.$color-dusk;
+    border-bottom: 1px solid $rc-line;
 }
 
 .recording-transcript__summary {
     margin-right: auto;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -1858,7 +1897,7 @@ $recording-voice-colours: (
     // The same left padding on every line, so the times form one straight column whether or not a line
     // carries the mark below.
     padding: brand.$spacing-3 0 brand.$spacing-3 brand.$spacing-3;
-    border-bottom: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
+    border-bottom: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 
     // A line the computer was unsure about: a thin saffron mark at the left.
     &--check {
@@ -1867,7 +1906,7 @@ $recording-voice-colours: (
 
     // The line being heard.
     &--playing {
-        background: brand.$color-parchment;
+        background: $rc-tint;
     }
 
 }
@@ -1875,7 +1914,7 @@ $recording-voice-colours: (
 // Edit, on every line: quiet, so a long transcript doesn't turn into a column of buttons.
 .recording-transcript__correct.btn {
     padding: 2px brand.$spacing-2;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font-size: brand.$font-size-caption;
     white-space: nowrap;
 
@@ -1885,8 +1924,8 @@ $recording-voice-colours: (
     }
 
     &:hover {
-        background: brand.$color-parchment;
-        color: brand.$color-deep-saffron;
+        background: $rc-tint;
+        color: $rc-accent;
     }
 
     &:disabled {
@@ -1903,7 +1942,7 @@ $recording-voice-colours: (
 }
 
 .recording-transcript__skipped {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-style: italic;
 }
@@ -1927,7 +1966,7 @@ $recording-voice-colours: (
 // Parts not written down: the same button, quieter.
 .recording-transcript__line--skipped .recording-transcript__time:not(.recording-transcript__time--active) {
     margin-top: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
 }
 
 .recording-transcript__body {
@@ -1944,7 +1983,7 @@ $recording-voice-colours: (
 
 .recording-transcript__note {
     margin: brand.$spacing-1 0 0;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font-size: brand.$font-size-caption;
 
     strong {
@@ -1952,13 +1991,13 @@ $recording-voice-colours: (
     }
 
     &--corrected {
-        color: brand.$text-color-muted;
+        color: $rc-text-soft;
     }
 }
 
 .recording-transcript__undo.btn-link {
     padding: 0;
-    color: brand.$color-deep-saffron;
+    color: $rc-accent;
     font-size: inherit;
     vertical-align: baseline;
 }
@@ -1972,7 +2011,7 @@ $recording-voice-colours: (
 .recording-transcript__textarea {
     width: 100%;
     padding: brand.$spacing-2 brand.$spacing-3;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
     color: brand.$color-espresso;
     font-size: 1.125rem;
@@ -2000,7 +2039,7 @@ $recording-voice-colours: (
 
 .recording-transcript__empty {
     margin: brand.$spacing-4 0 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     text-align: center;
 }
 
@@ -2015,7 +2054,7 @@ $recording-voice-colours: (
     justify-content: space-between;
     gap: brand.$spacing-3;
     padding: brand.$spacing-3 0;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
     background: brand.$color-white;
 
     .recording-transcript__error {
@@ -2026,7 +2065,7 @@ $recording-voice-colours: (
 .recording-transcript__next-text {
     flex: 1 1 320px;
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2052,7 +2091,7 @@ $recording-voice-colours: (
 
 .recording-shape__intro {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2091,7 +2130,7 @@ $recording-voice-colours: (
 .recording-shape__split-note {
     flex-basis: 100%;
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2138,12 +2177,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     gap: brand.$spacing-1;
     margin: 0;
     padding: 0 0 brand.$spacing-3;
-    border-bottom: 1px solid brand.$color-dusk;
+    border-bottom: 1px solid $rc-line;
 }
 
 .recording-shape__section-label {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-label;
     font-weight: brand.$font-weight-semibold;
     letter-spacing: 0.06em;
@@ -2163,7 +2202,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 
 .recording-shape__lesson {
     padding: brand.$spacing-3 0;
-    border-top: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
+    border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 
     &:first-child {
         border-top: 0;
@@ -2209,15 +2248,15 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__minutes {
     flex: none;
     margin-left: auto;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
 }
 
 // A lesson's recordings on its Listen page (the teacher's Tibetan, the translator's part): one small player each,
-// straight on the page. A round deep-saffron play/pause button, the recording's name, a bar filled deep saffron as
+// straight on the page. A round teal play/pause button, the recording's name, a bar filled teal as
 // far as it has played (that moves it on or back), and the time played and its length. The one playing shows ⏸
-// and its time in deep saffron.
+// and its time in teal.
 .recording-shape__tracks {
     display: flex;
     flex-direction: column;
@@ -2256,7 +2295,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 }
 
-// Play/pause: a soft sand circle with a deep-saffron ▶, a shade darker when pointed at, and filled deep saffron
+// Play/pause: a pale blue circle with a teal ▶, a shade darker when pointed at, and filled teal
 // (with a white ⏸) while it plays. The circle is small; the button around it is the brand's 44px to press.
 .recording-shape__play {
     display: inline-flex;
@@ -2277,11 +2316,11 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 
     &:hover .recording-shape__play-icon {
-        background: brand.$color-dusk;
+        background: $rc-tint-strong;
     }
 
     .recording-shape__track--active & .recording-shape__play-icon {
-        background: brand.$color-deep-saffron;
+        background: $rc-accent;
         color: brand.$color-white;
     }
 }
@@ -2293,8 +2332,8 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     width: 2rem;
     height: 2rem;
     border-radius: brand.$border-radius-full;
-    background: brand.$color-sand;
-    color: brand.$color-deep-saffron;
+    background: $rc-tint;
+    color: $rc-accent;
     transition: background-color brand.$interaction-transition, color brand.$interaction-transition;
 
     .pgn__icon {
@@ -2313,7 +2352,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 
 .recording-shape__track-time {
     grid-area: time;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -2324,12 +2363,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 
     .recording-shape__track--active & {
-        color: brand.$color-deep-saffron;
+        color: $rc-accent;
         font-weight: brand.$font-weight-semibold;
     }
 }
 
-// The position bar: a thin dusk line, deep saffron as far as it has played (--recording-played, set by the page),
+// The position bar: a thin grey line, teal as far as it has played (--recording-played, set by the page),
 // with a small dot to drag that shows only while the recording plays, or when its row is pointed at or tabbed to.
 // The bar is taller than the line, so it is easy to grab.
 $shape-seek-line: 3px;
@@ -2357,7 +2396,7 @@ $shape-seek-handle: 10px;
     &::-webkit-slider-runnable-track {
         height: $shape-seek-line;
         border-radius: brand.$border-radius-full;
-        background: linear-gradient(to right, brand.$color-deep-saffron var(--recording-played, 0%), brand.$color-dusk var(--recording-played, 0%));
+        background: linear-gradient(to right, $rc-accent var(--recording-played, 0%), $rc-line var(--recording-played, 0%));
     }
 
     &::-webkit-slider-thumb {
@@ -2366,7 +2405,7 @@ $shape-seek-handle: 10px;
         margin-top: calc((#{$shape-seek-line} - #{$shape-seek-handle}) / 2); // centred on the line
         border: 0;
         border-radius: brand.$border-radius-full;
-        background: brand.$color-deep-saffron;
+        background: $rc-accent;
         transform: scale(0);
         transition: transform brand.$interaction-transition;
         appearance: none;
@@ -2375,13 +2414,13 @@ $shape-seek-handle: 10px;
     &::-moz-range-track {
         height: $shape-seek-line;
         border-radius: brand.$border-radius-full;
-        background: brand.$color-dusk;
+        background: $rc-line;
     }
 
     &::-moz-range-progress {
         height: $shape-seek-line;
         border-radius: brand.$border-radius-full;
-        background: brand.$color-deep-saffron;
+        background: $rc-accent;
     }
 
     &::-moz-range-thumb {
@@ -2389,7 +2428,7 @@ $shape-seek-handle: 10px;
         height: $shape-seek-handle;
         border: 0;
         border-radius: brand.$border-radius-full;
-        background: brand.$color-deep-saffron;
+        background: $rc-accent;
         transform: scale(0);
         transition: transform brand.$interaction-transition;
     }
@@ -2417,7 +2456,7 @@ $shape-seek-handle: 10px;
     display: -webkit-box;
     margin: brand.$spacing-1 0 0 calc(#{$shape-indent} + #{brand.$spacing-3} + 1px);
     overflow: hidden;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: 0.9375rem;
     // Tall enough that the clipped first line keeps the tops of Jomolhari's stacked letters.
     line-height: 2;
@@ -2443,7 +2482,7 @@ $shape-seek-handle: 10px;
 
     & + & {
         padding-top: brand.$spacing-6;
-        border-top: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
+        border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
     }
 }
 
@@ -2460,7 +2499,7 @@ $shape-seek-handle: 10px;
     position: absolute;
     top: 0;
     left: -$shape-indent;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-family: $recording-font-display;
     font-size: 1.25rem;
     font-weight: brand.$font-weight-bold;
@@ -2481,7 +2520,7 @@ $shape-seek-handle: 10px;
 
 .recording-shape__unit-note {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     line-height: brand.$line-height-caption;
 }
@@ -2499,7 +2538,7 @@ $shape-seek-handle: 10px;
 // "4 of 10" beside a page's or a list's name.
 .recording-shape__count-of {
     margin-left: brand.$spacing-2;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-family: $recording-font-ui;
     font-size: brand.$font-size-caption;
     font-weight: brand.$font-weight-body;
@@ -2576,7 +2615,7 @@ $shape-seek-handle: 10px;
     min-height: $shape-remove;
     border-radius: brand.$border-radius-md;
     background: transparent;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     transition: color brand.$interaction-transition, background-color brand.$interaction-transition;
 
     &:hover:not(:disabled) {
@@ -2605,7 +2644,7 @@ $shape-seek-handle: 10px;
     border: 0;
     border-radius: brand.$border-radius-md;
     background: none;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     cursor: grab;
     opacity: 0.5;
     touch-action: none; // a touch on the handle drags the row rather than scrolling the page
@@ -2647,7 +2686,7 @@ $shape-seek-handle: 10px;
         position: absolute;
         z-index: -1;
         inset: (-$shape-remove-gap) (-$shape-remove-gap) (-$shape-remove-gap) calc(-#{$shape-indent} - #{$shape-remove-gap});
-        border: 1px solid brand.$color-dusk;
+        border: 1px solid $rc-line;
         border-radius: brand.$border-radius-lg;
         background: brand.$color-white;
         box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
@@ -2700,7 +2739,7 @@ $shape-seek-handle: 10px;
 }
 
 .recording-shape__question-number {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-label;
     font-weight: brand.$font-weight-semibold;
     letter-spacing: 0.06em;
@@ -2735,7 +2774,7 @@ $shape-seek-handle: 10px;
 }
 
 .recording-shape__explain-label {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2746,7 +2785,7 @@ $shape-seek-handle: 10px;
     align-items: center;
     gap: brand.$spacing-3;
     padding: brand.$spacing-3 brand.$spacing-4;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
     background: brand.$color-white;
     font-size: brand.$font-size-caption;
@@ -2766,7 +2805,7 @@ $shape-seek-handle: 10px;
 }
 
 // A lesson's transcript, as on the transcript screen: a ▶ time per line, the line being heard on
-// parchment, parts not written down in grey italics. Marked off by a line at its left; scrolls when long.
+// pale blue, parts not written down in grey italics. Marked off by a line at its left; scrolls when long.
 .recording-shape__transcript {
     position: relative; // the lines' offsets, for keeping the one being heard in view
     max-height: 20rem;
@@ -2774,7 +2813,7 @@ $shape-seek-handle: 10px;
     padding: brand.$spacing-1 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-left: 2px solid brand.$color-dusk;
+    border-left: 2px solid $rc-line;
     list-style: none;
 }
 
@@ -2784,7 +2823,7 @@ $shape-seek-handle: 10px;
     gap: brand.$spacing-3;
     align-items: start;
     padding: brand.$spacing-2 brand.$spacing-3;
-    border-bottom: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
+    border-bottom: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 
     &:last-child {
         border-bottom: 0;
@@ -2792,7 +2831,7 @@ $shape-seek-handle: 10px;
 
     // The line being heard.
     &--now {
-        background: brand.$color-parchment;
+        background: $rc-tint;
     }
 
     // A part that was not written down: one short grey row.
@@ -2821,12 +2860,12 @@ $shape-seek-handle: 10px;
 }
 
 .recording-shape__transcript-skipped {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-style: italic;
 }
 
-// A line's time: plain, not a pill. A small deep-saffron ▶ and the time in grey; deep saffron when pointed at or
+// A line's time: plain, not a pill. A small teal ▶ and the time in grey; teal when pointed at or
 // while its line is heard.
 .recording-shape__transcript-time {
     display: inline-flex;
@@ -2838,7 +2877,7 @@ $shape-seek-handle: 10px;
     border: 0;
     border-radius: brand.$border-radius-sm;
     background: none;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
@@ -2849,12 +2888,12 @@ $shape-seek-handle: 10px;
     .pgn__icon {
         width: 14px;
         height: 14px;
-        color: brand.$color-deep-saffron;
+        color: $rc-accent;
     }
 
     &:hover,
     &--active {
-        color: brand.$color-deep-saffron;
+        color: $rc-accent;
     }
 
     &--active {
@@ -2874,7 +2913,7 @@ span.recording-shape__transcript-time {
 
 .recording-shape__transcript-note {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2886,7 +2925,7 @@ span.recording-shape__transcript-time {
     flex-direction: column;
     gap: brand.$spacing-3;
     padding: brand.$spacing-4 0 brand.$spacing-2;
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
     background: brand.$color-white;
 }
 
@@ -2904,7 +2943,7 @@ span.recording-shape__transcript-time {
 }
 
 .recording-shape__saved {
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
 
     &--problem {
         color: brand.$color-danger;
@@ -2954,7 +2993,7 @@ span.recording-shape__transcript-time {
 .recording-ready__intro,
 .recording-ready__note {
     margin: 0;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2968,10 +3007,10 @@ span.recording-shape__transcript-time {
 .recording-ready__stat {
     padding: brand.$spacing-3 brand.$spacing-4;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
+    background: $rc-panel;
 
     dt {
-        color: brand.$text-color-muted;
+        color: $rc-text-soft;
         font-size: brand.$font-size-caption;
         font-weight: brand.$font-weight-body;
     }
@@ -2996,19 +3035,19 @@ span.recording-shape__transcript-time {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid brand.$color-dusk;
+    border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
     list-style: none;
 }
 
 .recording-ready__section + .recording-ready__section {
-    border-top: 1px solid brand.$color-dusk;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-ready__section-title {
     display: block;
     padding: brand.$spacing-2 brand.$spacing-4;
-    background: brand.$color-parchment;
+    background: $rc-panel;
     color: brand.$color-espresso;
     font-weight: brand.$font-weight-semibold;
 }
@@ -3024,7 +3063,7 @@ span.recording-shape__transcript-time {
     align-items: center;
     gap: brand.$spacing-3;
     padding: brand.$spacing-2 brand.$spacing-4;
-    border-top: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
+    border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 }
 
 .recording-ready__lesson-title {
@@ -3035,7 +3074,7 @@ span.recording-shape__transcript-time {
 
 .recording-ready__lesson-meta {
     flex: none;
-    color: brand.$text-color-muted;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
