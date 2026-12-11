@@ -9,6 +9,12 @@
 // Course from a teaching recording (src/course-from-recording/)
 // ============================================================================
 
+// The tool's two faces with Tibetan in Jomolhari, the site's face for Tibetan that authors and SherabAI write (the
+// teaching's titles, content, questions and transcript), rather than the brand faces' Noto Serif Tibetan.
+// Jomolhari's @font-face covers only Tibetan letters, so English stays in DM Sans and Cormorant.
+$recording-font-ui: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+$recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-display;
+
 // Every screen of the tool sits in the same card, so moving from step to step only changes what is in it.
 %recording-card {
     padding: brand.$spacing-6 brand.$spacing-8;
@@ -16,7 +22,7 @@
     border-radius: brand.$border-radius-lg;
     background: brand.$color-white;
     color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
 
     @media (max-width: 768px) {
         padding: brand.$spacing-4;
@@ -27,7 +33,7 @@
 %recording-screen-title {
     margin: 0;
     color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-display;
+    font-family: $recording-font-display;
     font-size: brand.$font-size-h3;
     font-weight: brand.$font-weight-semibold;
     line-height: brand.$line-height-h3;
@@ -124,10 +130,17 @@
 .course-from-recording {
     padding-top: brand.$spacing-8;
     padding-bottom: brand.$spacing-12;
+    font-family: $recording-font-ui;
 
-    // One column for the whole tool: the step bar and every screen share its width.
+    // Paragon gives text boxes their own font, so they are told too: the titles and content typed in them are
+    // mostly Tibetan.
+    .form-control {
+        font-family: $recording-font-ui;
+    }
+
+    // The steps down the left, each step's screen beside them (as wide as the tool's one column used to be).
     &.container-lg {
-        max-width: 880px;
+        max-width: 1160px;
     }
 
     // Tick boxes, radio buttons and switches on every screen of the tool, in the brand's colours rather than
@@ -241,54 +254,216 @@
     }
 }
 
-.course-from-recording__title {
-    margin-bottom: brand.$spacing-2;
-    color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-ui;
-    font-size: brand.$font-size-h3;
-    font-weight: brand.$font-weight-semibold;
-    line-height: brand.$line-height-h3;
+// The page's head: the tool's mark, its name in the brand's display serif, and the course under it; the ⋯ menu
+// with Start over at its right. A fine line divides it from the steps and the screen.
+.course-from-recording__header {
+    display: flex;
+    align-items: flex-start;
+    gap: brand.$spacing-4;
+    margin-bottom: brand.$spacing-8;
+    padding-bottom: brand.$spacing-6;
+    border-bottom: 1px solid brand.$color-dusk;
 }
 
-// The course line, with "Start over" at its right on every step after the upload.
-.course-from-recording__meta {
-    display: flex;
-    flex-wrap: wrap;
+.course-from-recording__mark {
+    display: inline-flex;
+    flex: none;
     align-items: center;
-    justify-content: space-between;
-    gap: brand.$spacing-2;
-    margin-bottom: brand.$spacing-6;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: brand.$border-radius-lg;
+    background: brand.$color-deep-saffron;
+    color: brand.$color-white;
+
+    .pgn__icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    @media (max-width: 768px) {
+        width: 2.5rem;
+        height: 2.5rem;
+
+        .pgn__icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+    }
+}
+
+.course-from-recording__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.course-from-recording__title {
+    margin: 0;
+    color: brand.$color-espresso;
+    font-family: $recording-font-display;
+    font-size: 2.25rem;
+    font-weight: brand.$font-weight-semibold;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+
+    @media (max-width: 768px) {
+        font-size: 1.75rem;
+    }
 }
 
 .course-from-recording__course {
-    margin: 0;
-    color: brand.$text-color-muted;
-    font-family: brand.$font-family-brand-ui;
-    font-size: brand.$font-size-caption;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: brand.$spacing-2 0 0;
+    color: brand.$color-deep-brown;
+    font-family: $recording-font-ui;
+    font-size: 1rem;
+    font-weight: brand.$font-weight-medium;
 }
 
-// Quiet, so it isn't clicked by accident; it opens a confirmation anyway.
-.course-from-recording__start-over.btn-link {
-    padding: 2px 4px;
-    color: brand.$text-color-muted;
-    font-family: brand.$font-family-brand-ui;
-    font-size: brand.$font-size-caption;
-    text-decoration: none;
+.course-from-recording__course-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    // Level with the name's first line.
+    margin-top: 0.1875rem;
+    color: brand.$color-terracotta;
+}
+
+.course-from-recording__course-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+// The steps in a narrow column on the left, the screen beside them; the steps stay in view while the screen
+// scrolls. One column on a phone, the steps a row above the screen.
+.course-from-recording__body {
+    display: grid;
+    grid-template-areas: "steps screen";
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: brand.$spacing-12;
+
+    @media (max-width: 992px) {
+        grid-template-areas: "steps" "screen";
+        grid-template-columns: minmax(0, 1fr);
+        gap: brand.$spacing-6;
+    }
+}
+
+.course-from-recording__screen {
+    grid-area: screen;
+    min-width: 0;
+}
+
+// The ⋯ menus (MoreMenu.tsx) that hold the rare actions that undo work: Start over beside the course name, Reset
+// to SherabAI's suggestion on each lesson. The button is the brand's quiet icon button; the menu is the tool's
+// (as on the voice screen): white, rounded, with a soft shadow.
+.recording-more {
+    flex: none;
+}
+
+.recording-more__toggle.btn-icon::after {
+    display: none; // no dropdown caret: the ⋯ says it opens a menu
+}
+
+.recording-more__menu.dropdown-menu {
+    min-width: 21.5rem; // each action's name and note on one line
+    margin-top: 4px;
+    padding: brand.$spacing-1;
+    border: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 70%);
+    border-radius: brand.$border-radius-lg;
+    background: brand.$color-white;
+    box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
+}
+
+// One action: its icon in a small tile (as on the start-over choices), its name, and what it does underneath.
+.recording-more__item.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-3;
+    padding: brand.$spacing-2 brand.$spacing-3 brand.$spacing-2 brand.$spacing-2;
+    border-radius: brand.$border-radius-md;
+    color: brand.$color-espresso;
+    font-family: $recording-font-ui;
+    white-space: normal;
+
+    &:hover,
+    &:focus {
+        background: brand.$color-parchment;
+        color: brand.$color-espresso;
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px brand.$focus-ring-color;
+    }
+
+    &:active {
+        background: brand.$color-sand;
+        color: brand.$color-espresso;
+    }
+
+    &.disabled,
+    &:disabled {
+        background: none;
+        opacity: 0.5;
+    }
+
+    // Deletes work: a red tile, and a red tint when pointed at.
+    &--danger {
+        .recording-more__icon {
+            background: brand.$danger-bg;
+            color: brand.$color-danger;
+        }
+
+        &:hover,
+        &:focus {
+            background: color.mix(brand.$danger-bg, brand.$color-white, 50%);
+        }
+    }
+}
+
+.recording-more__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-linen;
+    color: brand.$color-terracotta;
 
     .pgn__icon {
-        width: 16px;
-        height: 16px;
+        width: 20px;
+        height: 20px;
     }
+}
 
-    &:hover {
-        color: brand.$color-deep-saffron;
-        text-decoration: underline;
-    }
+.recording-more__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.recording-more__label {
+    font-size: brand.$font-size-caption + 1;
+    font-weight: brand.$font-weight-medium;
+    line-height: 1.3;
+}
+
+.recording-more__description {
+    color: brand.$text-color-muted;
+    font-size: 0.8125rem;
+    line-height: 1.35;
 }
 
 .course-from-recording__placeholder {
     color: brand.$text-color-muted;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
     font-size: brand.$font-size-caption + 2;
 }
 
@@ -524,34 +699,77 @@
 
 
 // ----------------------------------------------------------------------------
-// Step bar at the top of the tool (src/course-from-recording/ToolSteps.tsx)
+// Steps down the left of the tool (src/course-from-recording/ToolSteps.tsx)
 // ----------------------------------------------------------------------------
 
+$step-dot: 1.5rem;
+$step-gap: 1.5rem;
+$step-line: 2px;
+
+.recording-steps-nav {
+    grid-area: steps;
+    position: sticky;
+    top: brand.$spacing-6;
+    // The first step level with the screen's title, inside its card.
+    padding-top: 1.75rem;
+
+    @media (max-width: 992px) {
+        position: static;
+        padding-top: 0;
+    }
+}
+
+// A dot for each step on one unbroken line, like a path walked so far: done steps are a pale green with a green
+// tick, and the line between them a soft green; the step on screen is filled deep saffron with a soft halo; the
+// steps still to come, and the line to them, are the soft dusk.
 .recording-steps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: brand.$spacing-2;
-    margin: 0 0 brand.$spacing-6;
+    margin: 0;
     padding: 0;
     list-style: none;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
 }
 
 .recording-steps__step {
-    display: inline-flex;
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: brand.$spacing-2;
-    padding: 6px 14px;
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-full;
-    background: brand.$color-white;
+    gap: brand.$spacing-3;
+    min-height: $step-dot;
     color: brand.$text-color-muted;
-    font-size: brand.$font-size-caption;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+
+    & + & {
+        margin-top: $step-gap;
+    }
+
+    // The line from the step before's dot to this one's, under both dots.
+    & + &::before {
+        content: "";
+        position: absolute;
+        top: calc(-1 * #{$step-gap} - #{$step-dot} / 2);
+        left: calc((#{$step-dot} - #{$step-line}) / 2);
+        width: $step-line;
+        height: calc(#{$step-gap} + #{$step-dot});
+        background: brand.$color-dusk;
+    }
 }
 
 .recording-steps__number {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
+    flex: none;
     align-items: center;
+    justify-content: center;
+    width: $step-dot;
+    height: $step-dot;
+    border: 1.5px solid brand.$color-dusk;
+    border-radius: brand.$border-radius-full;
+    background: brand.$color-white;
+    color: brand.$text-color-muted;
+    font-size: brand.$font-size-label;
+    font-variant-numeric: lining-nums tabular-nums;
     font-weight: brand.$font-weight-semibold;
 }
 
@@ -560,16 +778,66 @@
     height: 14px;
 }
 
-.recording-steps__step--current {
-    border-color: brand.$color-deep-saffron;
-    background: brand.$color-deep-saffron;
-    color: brand.$color-white;
+.recording-steps__step--done {
+    color: brand.$color-warm-gray;
+
+    .recording-steps__number {
+        border-color: brand.$success-bg;
+        background: brand.$success-bg;
+        color: brand.$success-text;
+    }
+
+    // The line on from a done step: walked, in a soft green.
+    + .recording-steps__step::before {
+        background: color.mix(brand.$success-text, brand.$color-white, 50%);
+    }
 }
 
-.recording-steps__step--done {
-    border-color: brand.$success-bg;
-    background: brand.$success-bg;
-    color: brand.$success-text;
+.recording-steps__step--current {
+    color: brand.$color-espresso;
+    font-weight: brand.$font-weight-semibold;
+
+    .recording-steps__number {
+        border-color: brand.$color-deep-saffron;
+        background: brand.$color-deep-saffron;
+        box-shadow: 0 0 0 4px brand.$color-blush;
+        color: brand.$color-white;
+    }
+}
+
+// On a phone: the dots in a row, with only the step on screen named (the others still read out).
+@media (max-width: 992px) {
+    .recording-steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: brand.$spacing-2 6px;
+    }
+
+    .recording-steps__step {
+        gap: brand.$spacing-2;
+
+        & + & {
+            margin-top: 0;
+        }
+
+        & + &::before {
+            content: none;
+        }
+    }
+
+    .recording-steps__step:not(.recording-steps__step--current) .recording-steps__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .recording-steps__step--current {
+        margin: 0 6px 0 2px;
+    }
 }
 
 
@@ -1137,7 +1405,7 @@ $recording-voice-colours: (
     background: brand.$color-white;
     box-shadow: none;
     color: brand.$text-color-muted;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
     font-size: brand.$font-size-body;
     font-weight: brand.$font-weight-body;
     text-align: left;
@@ -1200,7 +1468,7 @@ $recording-voice-colours: (
     padding: 10px 12px;
     border-radius: 6px;
     color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
     white-space: normal;
 
     &:hover,
@@ -1765,8 +2033,9 @@ $recording-voice-colours: (
 
 // ----------------------------------------------------------------------------
 // Shape your course (src/course-from-recording/shape-course/ShapeCourseScreen.tsx)
-// Design step 6: each section as a bordered group of lesson rows; a lesson opens to edit its summary,
-// key points and questions. The footer (count, saved, review tick, Create) stays in view.
+// Design step 6: each section as its heading and its lessons, divided by lines rather than boxed; a lesson opens
+// to its four pages (Listen, Key points, Check, Reflect). Only what is typed in has a box. The footer (count,
+// saved, review tick, Create) stays in view.
 // ----------------------------------------------------------------------------
 
 .recording-shape {
@@ -1792,7 +2061,7 @@ $recording-voice-colours: (
 .recording-shape__sections {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-6;
+    gap: brand.$spacing-8;
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -1805,10 +2074,6 @@ $recording-voice-colours: (
     flex-wrap: wrap;
     gap: brand.$spacing-2 brand.$spacing-4;
     align-items: center;
-    padding: brand.$spacing-3 brand.$spacing-4;
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
 
     .form-group,
     .pgn__form-switch {
@@ -1819,6 +2084,8 @@ $recording-voice-colours: (
 .recording-shape__split {
     flex: 1 1 16rem;
     margin: 0;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption + 1;
 }
 
 .recording-shape__split-note {
@@ -1828,7 +2095,7 @@ $recording-voice-colours: (
     font-size: brand.$font-size-caption;
 }
 
-// Fields are the tool's text boxes. A lesson opens onto the brand's parchment, where its fields sit white.
+// Fields are the tool's text boxes. Everything is on white; borders and space give the structure.
 // Every part of an open lesson starts in line with the lesson's title; the drag handles sit in the space to the
 // left of that line, under the lesson's tick box.
 $shape-indent: 20px + brand.$spacing-3; // a lesson's tick box and the space after it
@@ -1846,10 +2113,23 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     line-height: 1.6;
 }
 
+// A longer Tibetan text: room between its lines for Jomolhari's stacked letters, as in the transcript.
+.recording-shape textarea.form-control[lang="bo"] {
+    line-height: 1.8;
+}
+
+// A one-line Tibetan box cuts its text at the line's top, and Jomolhari's stacked letters with a vowel above them
+// (སྒྲོ, བསྒྲུབས) reach higher than the font says: so a taller line, about twice the letter size, and less padding to
+// keep the box near its usual height.
+.recording-shape input.form-control[lang="bo"] {
+    padding-top: brand.$spacing-1;
+    padding-bottom: brand.$spacing-1;
+    line-height: 2.1;
+}
+
+// A section: no box of its own, just its heading with a line under it, then its lessons.
 .recording-shape__section {
-    overflow: hidden;
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-md;
+    min-width: 0;
 }
 
 .recording-shape__section-head {
@@ -1857,9 +2137,8 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     flex-direction: column;
     gap: brand.$spacing-1;
     margin: 0;
-    padding: brand.$spacing-3 brand.$spacing-4;
+    padding: 0 0 brand.$spacing-3;
     border-bottom: 1px solid brand.$color-dusk;
-    background: brand.$color-parchment;
 }
 
 .recording-shape__section-label {
@@ -1883,7 +2162,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 }
 
 .recording-shape__lesson {
-    padding: brand.$spacing-3 brand.$spacing-4;
+    padding: brand.$spacing-3 0;
     border-top: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
 
     &:first-child {
@@ -1893,14 +2172,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     // The lesson being edited.
     &--open {
         padding-bottom: brand.$spacing-6;
-        background: brand.$color-parchment;
     }
 
     // Switched off: still there to switch back on, but stepped back.
     &--off {
         .recording-shape__lesson-title,
         .recording-shape__minutes,
-        .recording-shape__listen,
         .recording-shape__preview {
             opacity: 0.5;
         }
@@ -1937,15 +2214,196 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     font-variant-numeric: tabular-nums;
 }
 
-// "▶ 1 min", or "■ 0:42 left" while the lesson plays: the tool's play pill, one width either way.
-.recording-shape__listen {
-    @extend %recording-play-pill;
-    flex: none;
-    min-width: 6.5rem;
-    margin-left: auto;
+// A lesson's recordings on its Listen page (the teacher's Tibetan, the translator's part): one small player each,
+// straight on the page. A round deep-saffron play/pause button, the recording's name, a bar filled deep saffron as
+// far as it has played (that moves it on or back), and the time played and its length. The one playing shows ⏸
+// and its time in deep saffron.
+.recording-shape__tracks {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin-right: $shape-remove + $shape-remove-gap;
 
-    &--active {
-        @include recording-play-pill-active;
+    @media (max-width: 640px) {
+        margin-right: 0;
+    }
+}
+
+.recording-shape__track-list {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// One line each: play/pause, the name, the bar (the names take one width, so the bars line up), the time.
+.recording-shape__track {
+    display: grid;
+    grid-template-areas: "play name seek time";
+    grid-template-columns: brand.$minimum-touch-target 11rem minmax(0, 1fr) 6.5rem;
+    align-items: center;
+    gap: brand.$spacing-1 brand.$spacing-3;
+
+    // Narrow screens: the time under the name, and the bar across the whole row.
+    @media (max-width: 640px) {
+        grid-template-areas:
+            "play name"
+            "play time"
+            "seek seek";
+        grid-template-columns: brand.$minimum-touch-target minmax(0, 1fr);
+    }
+}
+
+// Play/pause: a soft sand circle with a deep-saffron ▶, a shade darker when pointed at, and filled deep saffron
+// (with a white ⏸) while it plays. The circle is small; the button around it is the brand's 44px to press.
+.recording-shape__play {
+    display: inline-flex;
+    grid-area: play;
+    align-items: center;
+    justify-content: flex-start; // the circle in line with the text above it
+    width: brand.$minimum-touch-target;
+    height: brand.$minimum-touch-target;
+    padding: 0;
+    border: 0;
+    border-radius: brand.$border-radius-full;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 0;
+    }
+
+    &:hover .recording-shape__play-icon {
+        background: brand.$color-dusk;
+    }
+
+    .recording-shape__track--active & .recording-shape__play-icon {
+        background: brand.$color-deep-saffron;
+        color: brand.$color-white;
+    }
+}
+
+.recording-shape__play-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: brand.$border-radius-full;
+    background: brand.$color-sand;
+    color: brand.$color-deep-saffron;
+    transition: background-color brand.$interaction-transition, color brand.$interaction-transition;
+
+    .pgn__icon {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.recording-shape__track-name {
+    grid-area: name;
+    min-width: 0;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption + 1;
+    font-weight: brand.$font-weight-semibold;
+}
+
+.recording-shape__track-time {
+    grid-area: time;
+    color: brand.$text-color-muted;
+    font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+
+    @media (max-width: 640px) {
+        text-align: left;
+    }
+
+    .recording-shape__track--active & {
+        color: brand.$color-deep-saffron;
+        font-weight: brand.$font-weight-semibold;
+    }
+}
+
+// The position bar: a thin dusk line, deep saffron as far as it has played (--recording-played, set by the page),
+// with a small dot to drag that shows only while the recording plays, or when its row is pointed at or tabbed to.
+// The bar is taller than the line, so it is easy to grab.
+$shape-seek-line: 3px;
+$shape-seek-handle: 10px;
+
+.recording-shape__seek {
+    grid-area: seek;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        border-radius: brand.$border-radius-sm;
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 2px;
+    }
+
+    &::-webkit-slider-runnable-track {
+        height: $shape-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: linear-gradient(to right, brand.$color-deep-saffron var(--recording-played, 0%), brand.$color-dusk var(--recording-played, 0%));
+    }
+
+    &::-webkit-slider-thumb {
+        width: $shape-seek-handle;
+        height: $shape-seek-handle;
+        margin-top: calc((#{$shape-seek-line} - #{$shape-seek-handle}) / 2); // centred on the line
+        border: 0;
+        border-radius: brand.$border-radius-full;
+        background: brand.$color-deep-saffron;
+        transform: scale(0);
+        transition: transform brand.$interaction-transition;
+        appearance: none;
+    }
+
+    &::-moz-range-track {
+        height: $shape-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: brand.$color-dusk;
+    }
+
+    &::-moz-range-progress {
+        height: $shape-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: brand.$color-deep-saffron;
+    }
+
+    &::-moz-range-thumb {
+        width: $shape-seek-handle;
+        height: $shape-seek-handle;
+        border: 0;
+        border-radius: brand.$border-radius-full;
+        background: brand.$color-deep-saffron;
+        transform: scale(0);
+        transition: transform brand.$interaction-transition;
+    }
+}
+
+.recording-shape__track--active .recording-shape__seek,
+.recording-shape__track:hover .recording-shape__seek,
+.recording-shape__seek:focus-visible {
+    &::-webkit-slider-thumb {
+        transform: scale(1);
+    }
+
+    &::-moz-range-thumb {
+        transform: scale(1);
     }
 }
 
@@ -1961,7 +2419,8 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     overflow: hidden;
     color: brand.$text-color-muted;
     font-size: 0.9375rem;
-    line-height: 1.7;
+    // Tall enough that the clipped first line keeps the tops of Jomolhari's stacked letters.
+    line-height: 2;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
@@ -1970,7 +2429,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__details {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-4;
+    gap: brand.$spacing-6;
     margin-top: brand.$spacing-4;
 }
 
@@ -1979,20 +2438,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__unit {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-4;
-    padding: brand.$spacing-4 brand.$spacing-4 brand.$spacing-6 calc(#{brand.$spacing-4} + #{$shape-indent});
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-lg;
-    background: brand.$color-white;
+    gap: brand.$spacing-3;
+    padding: 0 0 0 $shape-indent;
 
-    // A page with nothing on it, which the course leaves out: dashed, as a place for something not there yet.
-    &--empty {
-        border: 1px dashed brand.$color-bark;
-        background: brand.$color-parchment;
-    }
-
-    @media (max-width: 640px) {
-        padding: brand.$spacing-3 brand.$spacing-3 brand.$spacing-4 calc(#{brand.$spacing-3} + #{$shape-indent});
+    & + & {
+        padding-top: brand.$spacing-6;
+        border-top: 1px solid color.mix(brand.$color-dusk, brand.$color-white, 60%);
     }
 }
 
@@ -2003,23 +2454,18 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     gap: 2px;
 }
 
-// The page's place in the lesson: 1 to 4.
+// The page's place in the lesson, 1 to 4: plain, in the heading's own face and size but muted, in the column on the
+// left, so it reads as part of the heading ("1  Listen page") without a badge.
 .recording-shape__unit-number {
     position: absolute;
     top: 0;
     left: -$shape-indent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-full;
-    background: brand.$color-parchment;
-    color: brand.$color-deep-saffron;
-    font-size: brand.$font-size-caption;
-    font-weight: brand.$font-weight-semibold;
-    font-variant-numeric: tabular-nums;
+    color: brand.$text-color-muted;
+    font-family: $recording-font-display;
+    font-size: 1.25rem;
+    font-weight: brand.$font-weight-bold;
+    font-variant-numeric: lining-nums tabular-nums; // full-height figures: the face's old-style "1" looks like an "I"
+    line-height: 1.75rem; // the heading's
 }
 
 // The page's name: the tool's section heading (the brand's display face, as on the upload screen), a step larger
@@ -2027,7 +2473,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__unit-name {
     margin: 0;
     color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-display;
+    font-family: $recording-font-display;
     font-size: 1.25rem;
     font-weight: brand.$font-weight-bold;
     line-height: 1.75rem; // the number's height, so the two sit on one line
@@ -2054,7 +2500,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__count-of {
     margin-left: brand.$spacing-2;
     color: brand.$text-color-muted;
-    font-family: brand.$font-family-brand-ui;
+    font-family: $recording-font-ui;
     font-size: brand.$font-size-caption;
     font-weight: brand.$font-weight-body;
     font-variant-numeric: tabular-nums;
@@ -2109,9 +2555,9 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 }
 
-// A row's remove button: the platform's (as on the wishlist), an outlined bin in a white square as tall as the
-// field beside it, turning red when pointed at. An empty slot of the same size where a row can't be removed (the
-// right answer), so every row's field ends at the same place.
+// A row's remove button: the platform's outlined bin (as on the wishlist), as a plain icon button as tall as the
+// field beside it (no box of its own), turning red when pointed at. An empty slot of the same size where a row
+// can't be removed (the right answer), so every row's field ends at the same place.
 .recording-shape__row-actions {
     display: flex;
     flex: none;
@@ -2128,15 +2574,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     min-width: $shape-remove;
     height: $shape-remove;
     min-height: $shape-remove;
-    border: 1.5px solid brand.$border-color !important;
     border-radius: brand.$border-radius-md;
-    background: brand.$color-white;
+    background: transparent;
     color: brand.$text-color-muted;
-    transition: color brand.$interaction-transition, border-color brand.$interaction-transition,
-        background-color brand.$interaction-transition;
+    transition: color brand.$interaction-transition, background-color brand.$interaction-transition;
 
     &:hover:not(:disabled) {
-        border-color: brand.$color-danger-border !important;
         background: brand.$danger-bg;
         color: brand.$color-danger;
     }
@@ -2152,11 +2595,11 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__grip {
     position: absolute;
     top: 50%;
-    left: -$shape-indent;
+    left: calc(-#{$shape-indent} - 2px); // with its width, 6px clear of the field
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
+    width: 1.75rem;
     height: 2rem;
     padding: 0;
     border: 0;
@@ -2206,7 +2649,7 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
         inset: (-$shape-remove-gap) (-$shape-remove-gap) (-$shape-remove-gap) calc(-#{$shape-indent} - #{$shape-remove-gap});
         border: 1px solid brand.$color-dusk;
         border-radius: brand.$border-radius-lg;
-        background: brand.$color-parchment;
+        background: brand.$color-white;
         box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
         content: "";
     }
@@ -2296,18 +2739,6 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     font-size: brand.$font-size-caption;
 }
 
-// Like Start over: a link with its icon, out of the way at the end of the lesson.
-.recording-shape__reset.btn-link {
-    align-self: flex-start;
-    min-height: 0;
-    padding: 2px 0;
-
-    .pgn__icon {
-        width: 16px;
-        height: 16px;
-    }
-}
-
 // "Discard your changes…?" with Cancel and the red Reset, as on the Start over screen.
 .recording-shape__confirm {
     display: flex;
@@ -2325,12 +2756,17 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 }
 
+// Under the lesson's row (Reset was chosen from its ⋯ menu), in line with its title.
+.recording-shape__lesson > .recording-shape__confirm {
+    margin: brand.$spacing-3 0 0 $shape-indent;
+}
+
 .recording-shape__reset-yes.btn {
     @extend %recording-danger-button;
 }
 
-// A lesson's transcript, as on the transcript screen: a ▶ time pill per line, the line being heard on
-// parchment, parts not written down in grey italics. In a white box that scrolls when long.
+// A lesson's transcript, as on the transcript screen: a ▶ time per line, the line being heard on
+// parchment, parts not written down in grey italics. Marked off by a line at its left; scrolls when long.
 .recording-shape__transcript {
     position: relative; // the lines' offsets, for keeping the one being heard in view
     max-height: 20rem;
@@ -2338,15 +2774,13 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     padding: brand.$spacing-1 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid brand.$color-dusk;
-    border-radius: brand.$border-radius-md;
-    background: brand.$color-white;
+    border-left: 2px solid brand.$color-dusk;
     list-style: none;
 }
 
 .recording-shape__transcript-line {
     display: grid;
-    grid-template-columns: 5.25rem minmax(0, 1fr);
+    grid-template-columns: 3.75rem minmax(0, 1fr);
     gap: brand.$spacing-3;
     align-items: start;
     padding: brand.$spacing-2 brand.$spacing-3;
@@ -2392,21 +2826,49 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     font-style: italic;
 }
 
+// A line's time: plain, not a pill. A small deep-saffron ▶ and the time in grey; deep saffron when pointed at or
+// while its line is heard.
 .recording-shape__transcript-time {
-    @extend %recording-play-pill;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     justify-self: start;
-    margin-top: 3px;
+    margin-top: 4px;
+    padding: 0 brand.$spacing-1 0 0;
+    border: 0;
+    border-radius: brand.$border-radius-sm;
+    background: none;
+    color: brand.$text-color-muted;
+    font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color brand.$interaction-transition;
+
+    .pgn__icon {
+        width: 14px;
+        height: 14px;
+        color: brand.$color-deep-saffron;
+    }
+
+    &:hover,
+    &--active {
+        color: brand.$color-deep-saffron;
+    }
 
     &--active {
-        @include recording-play-pill-active;
+        font-weight: brand.$font-weight-semibold;
+    }
+
+    &:focus-visible {
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 2px;
     }
 }
 
 // Without the recording there is nothing to play: the time alone.
 span.recording-shape__transcript-time {
-    border-color: transparent;
-    background: none;
-    color: brand.$text-color-muted;
     cursor: default;
 }
 
