@@ -1966,42 +1966,123 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     -webkit-line-clamp: 2;
 }
 
-// An open lesson: its parts one under the other, in line with the title.
+// An open lesson: the pages (units) it becomes in the course, as numbered cards in their order, then Reset.
 .recording-shape__details {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-6;
-    margin: brand.$spacing-4 0 0 $shape-indent;
+    gap: brand.$spacing-4;
+    margin-top: brand.$spacing-4;
 }
 
-// The main content, the transcript and the reset question end where the other fields do, at the column of
-// remove buttons.
-.recording-shape__details > .pgn__form-group,
-.recording-shape__details > .recording-shape__transcript,
-.recording-shape__details > .recording-shape__confirm {
-    margin-right: $shape-remove + $shape-remove-gap;
-    margin-bottom: 0;
-}
-
-.recording-shape__details > .pgn__form-group {
+// One page: a white card. Its number sits in the column on the left that the drag handles use, so the page's
+// name, its fields and its lists all start in one line after it.
+.recording-shape__unit {
     display: flex;
     flex-direction: column;
+    gap: brand.$spacing-4;
+    padding: brand.$spacing-4 brand.$spacing-4 brand.$spacing-6 calc(#{brand.$spacing-4} + #{$shape-indent});
+    border: 1px solid brand.$color-dusk;
+    border-radius: brand.$border-radius-lg;
+    background: brand.$color-white;
+
+    // A page with nothing on it, which the course leaves out: dashed, as a place for something not there yet.
+    &--empty {
+        border: 1px dashed brand.$color-bark;
+        background: brand.$color-parchment;
+    }
+
+    @media (max-width: 640px) {
+        padding: brand.$spacing-3 brand.$spacing-3 brand.$spacing-4 calc(#{brand.$spacing-3} + #{$shape-indent});
+    }
+}
+
+.recording-shape__unit-head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+// The page's place in the lesson: 1 to 4.
+.recording-shape__unit-number {
+    position: absolute;
+    top: 0;
+    left: -$shape-indent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid brand.$color-dusk;
+    border-radius: brand.$border-radius-full;
+    background: brand.$color-parchment;
+    color: brand.$color-deep-saffron;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-semibold;
+    font-variant-numeric: tabular-nums;
+}
+
+// The page's name: the tool's section heading (the brand's display face, as on the upload screen), a step larger
+// so it reads clearly over the Tibetan fields; under the screen's own title (24px).
+.recording-shape__unit-name {
+    margin: 0;
+    color: brand.$color-espresso;
+    font-family: brand.$font-family-brand-display;
+    font-size: 1.25rem;
+    font-weight: brand.$font-weight-bold;
+    line-height: 1.75rem; // the number's height, so the two sit on one line
+}
+
+.recording-shape__unit-note {
+    margin: 0;
+    color: brand.$text-color-muted;
+    font-size: brand.$font-size-caption;
+    line-height: brand.$line-height-caption;
+}
+
+.recording-shape__unit-empty {
+    align-self: flex-start;
+    margin: brand.$spacing-1 0 0;
+    padding: 2px brand.$spacing-2;
+    border-radius: brand.$border-radius-sm;
+    background: brand.$warning-bg;
+    color: brand.$warning-text;
+    font-size: brand.$font-size-caption;
+}
+
+// "4 of 10" beside a page's or a list's name.
+.recording-shape__count-of {
+    margin-left: brand.$spacing-2;
+    color: brand.$text-color-muted;
+    font-family: brand.$font-family-brand-ui;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-body;
+    font-variant-numeric: tabular-nums;
+}
+
+// What a page holds, when it holds more than one thing (Main content, Key points): a label over each.
+.recording-shape__field-label {
+    margin: 0;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption + 1;
+    font-weight: brand.$font-weight-semibold;
+}
+
+.recording-shape__field-group {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: 0;
 
     .pgn__form-label {
         margin: 0;
     }
-
-    > .pgn__form-control-decorator-group {
-        margin-top: brand.$spacing-2;
-    }
 }
 
-// The parts of an open lesson (Summary, Key points, Practice questions, Reflection questions), each a page of
-// the course: a line between one part and the next, and each under a heading in the tool's section style, with
-// a note saying which page it becomes.
-.recording-shape__part + .recording-shape__part {
-    padding-top: brand.$spacing-6;
-    border-top: 1px solid brand.$color-dusk;
+// The main content and the transcript end where the other fields do, at the column of remove buttons.
+.recording-shape__unit > .recording-shape__field-group,
+.recording-shape__unit > .recording-shape__transcript {
+    margin-right: $shape-remove + $shape-remove-gap;
 }
 
 .recording-shape__group {
@@ -2012,42 +2093,6 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     margin: 0;
     padding: 0;
     border: 0;
-}
-
-// A part's heading and the note under it.
-.recording-shape__part-head {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-bottom: brand.$spacing-1;
-}
-
-// The tool's section heading (the brand's display face, as on the upload screen), a step larger so it reads
-// clearly over the Tibetan fields; under the screen's own title (24px).
-.recording-shape__legend {
-    margin: 0;
-    color: brand.$color-espresso;
-    font-family: brand.$font-family-brand-display;
-    font-size: 1.25rem;
-    font-weight: brand.$font-weight-bold;
-    line-height: brand.$line-height-h4;
-}
-
-// "4 of 10" beside a list's heading.
-.recording-shape__part-count {
-    margin-left: brand.$spacing-2;
-    font-family: brand.$font-family-brand-ui;
-    color: brand.$text-color-muted;
-    font-size: brand.$font-size-caption;
-    font-weight: brand.$font-weight-body;
-    font-variant-numeric: tabular-nums;
-}
-
-.recording-shape__part-note {
-    margin: 0;
-    color: brand.$text-color-muted;
-    font-size: brand.$font-size-caption;
-    line-height: brand.$line-height-caption;
 }
 
 // A key point, reflection question, practice question or option: the field, then its remove button.
@@ -2149,15 +2194,26 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 }
 
-// The row being dragged: lifted above the others, with the shadow of the tool's menus.
+// The row (or whole question) being dragged: lifted above the others as a card with the shadow of the tool's
+// menus. The card is drawn behind the row, a little larger than it and taking in the handle on its left, so the
+// row's own layout (which the drag measured) doesn't change.
 .recording-shape__dragging {
     z-index: 3;
-    border-radius: brand.$border-radius-md;
-    background: brand.$color-parchment;
-    box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
+
+    &::before {
+        position: absolute;
+        z-index: -1;
+        inset: (-$shape-remove-gap) (-$shape-remove-gap) (-$shape-remove-gap) calc(-#{$shape-indent} - #{$shape-remove-gap});
+        border: 1px solid brand.$color-dusk;
+        border-radius: brand.$border-radius-lg;
+        background: brand.$color-parchment;
+        box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
+        content: "";
+    }
 
     .recording-shape__grip {
         background: brand.$section-bg;
+        color: brand.$text-color;
         cursor: grabbing;
         opacity: 1;
     }
@@ -2192,12 +2248,12 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     display: flex;
     flex-direction: column;
     gap: brand.$spacing-2;
-    padding: brand.$spacing-3 0 brand.$spacing-4;
 }
 
-// The last question sits right above "Add a question".
-.recording-shape__question:last-of-type {
-    padding-bottom: 0;
+// Space between one question and the next, set on the pair (the drag library adds hidden elements after the last
+// question, so "the last question" can't be picked out to leave its space off).
+.recording-shape__question + .recording-shape__question {
+    margin-top: brand.$spacing-6;
 }
 
 .recording-shape__question-number {
@@ -2311,16 +2367,15 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     }
 }
 
-// Narrow screens: each line's time above its text, and the fields as wide as the lesson.
+// Narrow screens: each line's time above its text, and the fields as wide as the page.
 @media (max-width: 640px) {
     .recording-shape__transcript-line {
         grid-template-columns: minmax(0, 1fr);
         gap: brand.$spacing-1;
     }
 
-    .recording-shape__details > .pgn__form-group,
-    .recording-shape__details > .recording-shape__transcript,
-    .recording-shape__details > .recording-shape__confirm {
+    .recording-shape__unit > .recording-shape__field-group,
+    .recording-shape__unit > .recording-shape__transcript {
         margin-right: 0;
     }
 }
