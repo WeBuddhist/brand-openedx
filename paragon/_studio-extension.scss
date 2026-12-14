@@ -4,6 +4,32 @@
 @import "./overrides";
 @import "./common/studio-header";
 
+// Studio's header in this MFE: beside the logo, just the course's name, in full where there is room (the course's
+// id, shown small over it on Studio's pages, is left out). Upstream squeezes the name into a quarter of the bar.
+.studio-header .w-25:has(.course-title-lockup) {
+    width: auto !important;
+    max-width: 50%;
+}
+
+.studio-header .course-title-lockup {
+    display: flex;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    // Upstream's line after the name divides it from Studio's Content/Settings/Tools menus, which this app hides.
+    border-right: 0 !important;
+
+    [data-testid="course-org-number"] {
+        display: none !important;
+    }
+
+    [data-testid="course-title"] {
+        color: brand.$color-espresso !important;
+        font-size: 1.125rem;
+        white-space: nowrap;
+    }
+}
+
 
 // ============================================================================
 // Course from a teaching recording (src/course-from-recording/)
@@ -293,41 +319,27 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     }
 }
 
-// The page's head: the tool's mark, its name in the brand's display serif, and the course under it; the ⋯ menu
-// with Start over at its right. A fine line divides it from the steps and the screen.
+// The page's head, one compact line: the tool's mark and its name in the brand's display serif, the ⋯ menu with Start
+// over at its right. The course is named in Studio's header above. A fine line divides it from the steps and the
+// screen.
 .course-from-recording__header {
     display: flex;
-    align-items: flex-start;
-    gap: brand.$spacing-4;
-    margin-bottom: brand.$spacing-8;
-    padding-bottom: brand.$spacing-6;
+    align-items: center;
+    gap: brand.$spacing-3;
+    margin-bottom: brand.$spacing-6;
+    padding-bottom: brand.$spacing-4;
     border-bottom: 1px solid $rc-line;
 }
 
+// The tool's mark: just the teal sound-wave icon beside its name, no tile.
 .course-from-recording__mark {
     display: inline-flex;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: brand.$border-radius-lg;
-    background: $rc-accent;
-    color: brand.$color-white;
+    color: $rc-accent;
 
     .pgn__icon {
         width: 1.75rem;
         height: 1.75rem;
-    }
-
-    @media (max-width: 768px) {
-        width: 2.5rem;
-        height: 2.5rem;
-
-        .pgn__icon {
-            width: 1.5rem;
-            height: 1.5rem;
-        }
     }
 }
 
@@ -340,39 +352,13 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     margin: 0;
     color: brand.$color-espresso;
     font-family: $recording-font-display;
-    font-size: 2.25rem;
+    font-size: 1.75rem;
     font-weight: brand.$font-weight-semibold;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    line-height: 1.2;
 
     @media (max-width: 768px) {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
     }
-}
-
-.course-from-recording__course {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin: brand.$spacing-2 0 0;
-    color: brand.$color-espresso;
-    font-family: $recording-font-ui;
-    font-size: 1rem;
-    font-weight: brand.$font-weight-medium;
-}
-
-.course-from-recording__course-icon {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    // Level with the name's first line.
-    margin-top: 0.1875rem;
-    color: $rc-accent;
-}
-
-.course-from-recording__course-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
 }
 
 // The steps in a narrow column on the left, the screen beside them; the steps stay in view while the screen
@@ -2084,15 +2070,51 @@ $recording-voice-colours: (
     gap: brand.$spacing-6;
 }
 
+// The screen's head: its title, one sentence of what to do, then a few short facts about how the course is made,
+// each with a small teal icon, set off from the sections below by a fine line.
+.recording-shape__header {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    padding-bottom: brand.$spacing-6;
+    border-bottom: 1px solid $rc-line;
+}
+
 .recording-shape__title {
     @extend %recording-screen-title;
-    margin-bottom: brand.$spacing-1;
 }
 
 .recording-shape__intro {
+    max-width: 40rem;
     margin: 0;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption + 1;
+    line-height: 1.5;
+}
+
+.recording-shape__facts {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-1;
+    margin: brand.$spacing-2 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recording-shape__fact {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
+    line-height: 1.4;
+}
+
+.recording-shape__fact-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: $rc-accent;
 }
 
 // All the sections, in one fieldset that locks them while the course is being created: no box of its own,
@@ -2174,19 +2196,35 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape__section-head {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-1;
+    gap: brand.$spacing-2;
     margin: 0;
-    padding: 0 0 brand.$spacing-3;
-    border-bottom: 1px solid $rc-line;
 }
 
-.recording-shape__section-label {
+// The three levels of the course outline, each with a plain label in small capitals, from strongest to quietest:
+// "Section 1" in espresso, bold; "Subsection 1" in teal; "Unit 1" in grey. Grey too when a part is left out
+// ("· not added").
+%recording-outline-label {
     margin: 0;
-    color: $rc-text-soft;
+    font-family: $recording-font-ui;
     font-size: brand.$font-size-label;
     font-weight: brand.$font-weight-semibold;
     letter-spacing: 0.06em;
+    line-height: 1.4;
     text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.recording-shape__section-label {
+    @extend %recording-outline-label;
+    color: brand.$color-espresso;
+    font-size: 0.8125rem;
+    font-weight: brand.$font-weight-bold;
+    letter-spacing: 0.08em;
+
+    &--off {
+        color: $rc-text-soft;
+        font-weight: brand.$font-weight-semibold;
+    }
 }
 
 .recording-shape .recording-shape__section-title .form-control[lang="bo"] {
@@ -2194,18 +2232,49 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     font-weight: brand.$font-weight-semibold;
 }
 
+// A section's subsections hang from a line that drops from under its title, each joined to it by a short branch at
+// its "Subsection" label: the outline as a tree. An open subsection's units sit a step further in, without a line.
+$tree-x: 9px; // the line, in from the section's left edge
+$tree-line: 2px;
+$tree-gap: 14px; // from the line to a subsection's own left edge
+$tree-tag-middle: brand.$spacing-3 + 8px; // a subsection's padding, then half its label's line
+
 .recording-shape__lessons {
-    margin: 0;
-    padding: 0;
+    margin: brand.$spacing-2 0 0 $tree-x;
+    padding: 0 0 0 $tree-gap;
+    border-left: $tree-line solid $rc-line;
     list-style: none;
 }
 
 .recording-shape__lesson {
+    position: relative;
     padding: brand.$spacing-3 0;
     border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 
     &:first-child {
         border-top: 0;
+    }
+
+    // The branch from the line to the subsection's label.
+    &::before {
+        content: "";
+        position: absolute;
+        top: $tree-tag-middle;
+        left: calc(-1 * #{$tree-gap} - #{$tree-line});
+        width: calc(#{$tree-gap} + #{$tree-line} + #{$shape-indent} - #{brand.$spacing-2});
+        height: $tree-line;
+        background: $rc-line;
+    }
+
+    // The line ends at the last subsection's branch.
+    &:last-child::after {
+        content: "";
+        position: absolute;
+        top: calc(#{$tree-tag-middle} + #{$tree-line});
+        bottom: 0;
+        left: calc(-1 * #{$tree-gap} - #{$tree-line});
+        width: $tree-line;
+        background: brand.$color-white;
     }
 
     // The lesson being edited.
@@ -2216,10 +2285,22 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     // Switched off: still there to switch back on, but stepped back.
     &--off {
         .recording-shape__lesson-title,
-        .recording-shape__minutes,
-        .recording-shape__preview {
+        .recording-shape__minutes {
             opacity: 0.5;
         }
+    }
+}
+
+// "Subsection 1" over a subsection's title, lined up with the title box (past the tick box).
+.recording-shape__lesson-label {
+    @extend %recording-outline-label;
+    display: block;
+    margin-bottom: brand.$spacing-1;
+    margin-left: $shape-indent;
+    color: $rc-accent;
+
+    .recording-shape__lesson--off & {
+        color: $rc-text-soft;
     }
 }
 
@@ -2451,71 +2532,60 @@ $shape-seek-handle: 10px;
     min-width: 5.5rem;
 }
 
-// The summary under a closed lesson, at most two lines, in line with the title's text.
-.recording-shape__preview {
-    display: -webkit-box;
-    margin: brand.$spacing-1 0 0 calc(#{$shape-indent} + #{brand.$spacing-3} + 1px);
-    overflow: hidden;
-    color: $rc-text-soft;
-    font-size: 0.9375rem;
-    // Tall enough that the clipped first line keeps the tops of Jomolhari's stacked letters.
-    line-height: 2;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-}
-
-// An open lesson: the pages (units) it becomes in the course, as numbered cards in their order, then Reset.
+// An open subsection's units: a step further in than its title, so they read as parts of it; set apart by space
+// and a fine line.
 .recording-shape__details {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-6;
-    margin-top: brand.$spacing-4;
+    margin: brand.$spacing-4 0 0 brand.$spacing-6;
 }
 
-// One page: a white card. Its number sits in the column on the left that the drag handles use, so the page's
-// name, its fields and its lists all start in one line after it.
+// One unit. Its left padding is the column the drag handles use, so its name, fields and lists start in one line.
 .recording-shape__unit {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-3;
+    gap: brand.$spacing-4;
     padding: 0 0 0 $shape-indent;
 
     & + & {
+        margin-top: brand.$spacing-6;
         padding-top: brand.$spacing-6;
         border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
+    }
+
+    // Main content and Key points: a little more room between the two parts of the unit.
+    > .recording-shape__field-group + * {
+        margin-top: brand.$spacing-2;
     }
 }
 
 .recording-shape__unit-head {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: brand.$spacing-1;
 }
 
-// The page's place in the lesson, 1 to 4: plain, in the heading's own face and size but muted, in the column on the
-// left, so it reads as part of the heading ("1  Listen page") without a badge.
-.recording-shape__unit-number {
-    position: absolute;
-    top: 0;
-    left: -$shape-indent;
-    color: $rc-text-soft;
-    font-family: $recording-font-display;
-    font-size: 1.25rem;
-    font-weight: brand.$font-weight-bold;
-    font-variant-numeric: lining-nums tabular-nums; // full-height figures: the face's old-style "1" looks like an "I"
-    line-height: 1.75rem; // the heading's
-}
-
-// The page's name: the tool's section heading (the brand's display face, as on the upload screen), a step larger
-// so it reads clearly over the Tibetan fields; under the screen's own title (24px).
+// "Unit 1", then the unit's name in the brand's display face, on one line: one heading.
 .recording-shape__unit-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: brand.$spacing-1 brand.$spacing-3;
+    min-height: 1.75rem;
     margin: 0;
+}
+
+.recording-shape__unit-label {
+    @extend %recording-outline-label;
+    color: $rc-text-soft;
+}
+
+.recording-shape__unit-title {
     color: brand.$color-espresso;
     font-family: $recording-font-display;
     font-size: 1.25rem;
     font-weight: brand.$font-weight-bold;
-    line-height: 1.75rem; // the number's height, so the two sit on one line
+    line-height: 1.75rem;
 }
 
 .recording-shape__unit-note {
