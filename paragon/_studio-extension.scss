@@ -394,29 +394,36 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 }
 
 .recording-more__menu.dropdown-menu {
-    min-width: 21.5rem; // each action's name and note on one line
+    width: 22rem;
+    max-width: calc(100vw - 2rem);
     margin-top: 4px;
-    padding: brand.$spacing-1;
+    padding: 6px;
     border: 1px solid color.mix($rc-line, brand.$color-white, 70%);
-    border-radius: brand.$border-radius-lg;
+    border-radius: 12px;
     background: brand.$color-white;
     box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
 }
 
-// One action: its icon in a small tile (as on the start-over choices), its name, and what it does underneath.
+// One action: a plain teal icon in line with its name, the name, and what it does underneath in grey. Pointed at,
+// a light grey; Deletes work in red.
 .recording-more__item.dropdown-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: brand.$spacing-3;
-    padding: brand.$spacing-2 brand.$spacing-3 brand.$spacing-2 brand.$spacing-2;
-    border-radius: brand.$border-radius-md;
+    padding: 10px brand.$spacing-3;
+    border-radius: 8px;
     color: brand.$color-espresso;
     font-family: $recording-font-ui;
     white-space: normal;
 
+    & + & {
+        margin-top: 2px;
+    }
+
     &:hover,
-    &:focus {
-        background: $rc-tint;
+    &:focus,
+    &:active {
+        background: $rc-panel;
         color: brand.$color-espresso;
         outline: none;
     }
@@ -425,21 +432,15 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
         box-shadow: inset 0 0 0 2px brand.$focus-ring-color;
     }
 
-    &:active {
-        background: $rc-tint;
-        color: brand.$color-espresso;
-    }
-
     &.disabled,
     &:disabled {
         background: none;
         opacity: 0.5;
     }
 
-    // Deletes work: a red tile, and a red tint when pointed at.
     &--danger {
-        .recording-more__icon {
-            background: brand.$danger-bg;
+        .recording-more__icon,
+        .recording-more__label {
             color: brand.$color-danger;
         }
 
@@ -453,12 +454,7 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 .recording-more__icon {
     display: inline-flex;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: brand.$border-radius-md;
-    background: $rc-tint;
+    margin-top: 1px; // in line with the name's first line
     color: $rc-accent;
 
     .pgn__icon {
@@ -470,20 +466,20 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 .recording-more__text {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
     min-width: 0;
 }
 
 .recording-more__label {
-    font-size: brand.$font-size-caption + 1;
+    font-size: 0.9375rem;
     font-weight: brand.$font-weight-medium;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 .recording-more__description {
     color: $rc-text-soft;
     font-size: 0.8125rem;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .course-from-recording__placeholder {
@@ -2092,31 +2088,6 @@ $recording-voice-colours: (
     line-height: 1.5;
 }
 
-.recording-shape__facts {
-    display: flex;
-    flex-direction: column;
-    gap: brand.$spacing-1;
-    margin: brand.$spacing-2 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.recording-shape__fact {
-    display: flex;
-    align-items: center;
-    gap: brand.$spacing-2;
-    color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-    line-height: 1.4;
-}
-
-.recording-shape__fact-icon {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    color: $rc-accent;
-}
-
 // All the sections, in one fieldset that locks them while the course is being created: no box of its own,
 // and the same space between sections as between the screen's other parts.
 .recording-shape__sections {
@@ -2214,6 +2185,34 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
     white-space: nowrap;
 }
 
+// "Section 1" and, at the right, the section's ⋯ menu (Merge with the section above), on one line without making it
+// taller.
+.recording-shape__section-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: brand.$spacing-2;
+    min-height: 1.25rem;
+}
+
+// A smaller ⋯ on the section's label line: 32px tall on a 20px line, so it reaches 6px above and below, inside
+// the gap before the title box, and its hover never covers the box.
+.recording-shape__section-more {
+    margin: -6px 0;
+
+    .recording-more__toggle.btn-icon {
+        width: 2rem;
+        min-width: 2rem; // the brand's 44px touch size is too tall here; 32px is still a good target
+        height: 2rem;
+        min-height: 2rem;
+
+        .btn-icon__icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
+}
+
 .recording-shape__section-label {
     @extend %recording-outline-label;
     color: brand.$color-espresso;
@@ -2230,6 +2229,31 @@ $shape-remove-gap: brand.$spacing-2; // between a field and its remove button
 .recording-shape .recording-shape__section-title .form-control[lang="bo"] {
     font-size: 1.1875rem;
     font-weight: brand.$font-weight-semibold;
+}
+
+// An empty section title: a red edge on the box and a short line under it saying what to do.
+.recording-shape .recording-shape__section-title--missing .form-control {
+    border-color: brand.$color-danger;
+
+    &:focus {
+        box-shadow: 0 0 0 3px color.mix(brand.$color-danger, brand.$color-white, 20%);
+    }
+}
+
+.recording-shape__field-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
+    color: brand.$color-danger;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+.recording-shape__field-error-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
 }
 
 // A section's subsections hang from a line that drops from under its title, each joined to it by a short branch at
@@ -2532,60 +2556,94 @@ $shape-seek-handle: 10px;
     min-width: 5.5rem;
 }
 
-// An open subsection's units: a step further in than its title, so they read as parts of it; set apart by space
-// and a fine line.
+// An open subsection's units: a step further in than its title, so they read as parts of it, one card each.
 .recording-shape__details {
     display: flex;
     flex-direction: column;
+    gap: brand.$spacing-4;
     margin: brand.$spacing-4 0 0 brand.$spacing-6;
 }
 
-// One unit. Its left padding is the column the drag handles use, so its name, fields and lists start in one line.
+// One unit, as a card: a tinted band at the top with its icon, "Unit 1" and its name, then what it holds. The
+// card's edge shows where the unit starts and ends.
+// Nothing is clipped at its edge (a row being dragged, a drag handle's background), so the band rounds its own top.
 .recording-shape__unit {
-    display: flex;
-    flex-direction: column;
-    gap: brand.$spacing-4;
-    padding: 0 0 0 $shape-indent;
+    border: 1px solid $rc-line;
+    border-radius: 12px;
+    background: brand.$color-white;
 
-    & + & {
-        margin-top: brand.$spacing-6;
-        padding-top: brand.$spacing-6;
-        border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
-    }
-
-    // Main content and Key points: a little more room between the two parts of the unit.
-    > .recording-shape__field-group + * {
-        margin-top: brand.$spacing-2;
+    // Left out of the course for now (it has nothing in it): the band stepped back.
+    &--empty .recording-shape__unit-head {
+        background: color.mix(brand.$warning-bg, brand.$color-white, 50%);
     }
 }
 
 .recording-shape__unit-head {
-    display: flex;
-    flex-direction: column;
-    gap: brand.$spacing-1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: brand.$spacing-3;
+    align-items: center;
+    padding: brand.$spacing-3 brand.$spacing-4;
+    border-bottom: 1px solid $rc-line;
+    border-radius: 11px 11px 0 0; // the card's 12px, inside its border
+    background: $rc-panel;
+
+    // A note or "left out" goes under the name, in line with it.
+    > p {
+        grid-column: 2;
+    }
 }
 
-// "Unit 1", then the unit's name in the brand's display face, on one line: one heading.
+// The unit's icon: teal, on a small white disc so it sits on the band.
+.recording-shape__unit-icon {
+    display: inline-flex;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border: 1px solid $rc-line;
+    border-radius: brand.$border-radius-full;
+    background: brand.$color-white;
+    color: $rc-accent;
+}
+
+// "UNIT 1" in small capitals over the unit's name: one heading, read as "Unit 1 Listen".
 .recording-shape__unit-name {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: brand.$spacing-1 brand.$spacing-3;
-    min-height: 1.75rem;
+    flex-direction: column;
+    gap: 2px;
     margin: 0;
 }
 
 .recording-shape__unit-label {
     @extend %recording-outline-label;
-    color: $rc-text-soft;
+    color: $rc-accent;
+    font-size: 0.6875rem;
+    line-height: 1;
 }
 
 .recording-shape__unit-title {
     color: brand.$color-espresso;
     font-family: $recording-font-display;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: brand.$font-weight-bold;
-    line-height: 1.75rem;
+    line-height: 1.4;
+}
+
+// What the unit holds. Its left padding holds the column the drag handles use (and the card a dragged row is lifted
+// on), well inside the card's edge, so its fields and lists start in one line.
+.recording-shape__unit-body {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-4;
+    padding: brand.$spacing-4 brand.$spacing-4 brand.$spacing-6 calc(#{$shape-indent} + #{brand.$spacing-3});
+
+    // Main content and Key points: a little more room between the two parts of the unit.
+    > .recording-shape__field-group + * {
+        margin-top: brand.$spacing-2;
+    }
 }
 
 .recording-shape__unit-note {
@@ -2635,8 +2693,8 @@ $shape-seek-handle: 10px;
 }
 
 // The main content and the transcript end where the other fields do, at the column of remove buttons.
-.recording-shape__unit > .recording-shape__field-group,
-.recording-shape__unit > .recording-shape__transcript {
+.recording-shape__unit-body > .recording-shape__field-group,
+.recording-shape__unit-body > .recording-shape__transcript {
     margin-right: $shape-remove + $shape-remove-gap;
 }
 
@@ -2874,6 +2932,270 @@ $shape-seek-handle: 10px;
     @extend %recording-danger-button;
 }
 
+// Combining two subsections (SherabAI writes them as one). While it writes, the two are locked and tinted, with a
+// line under the first saying so; when it fails, a red line under the first says why, with Try again.
+.recording-shape__lesson--combining {
+    .recording-shape__lesson-head {
+        opacity: 0.6;
+    }
+
+    .recording-shape__lesson-head .form-control:disabled {
+        background: $rc-tint;
+    }
+}
+
+.recording-shape__combining {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
+    margin: brand.$spacing-3 0 0 $shape-indent;
+    padding: brand.$spacing-2 brand.$spacing-3;
+    border-radius: brand.$border-radius-md;
+    background: $rc-tint;
+    color: $rc-accent;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+.recording-shape__combining-spinner.spinner-border {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+    color: $rc-accent;
+}
+
+.recording-shape__combine-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px brand.$spacing-2;
+    margin: brand.$spacing-3 0 0 $shape-indent;
+    padding: 4px 4px 4px brand.$spacing-3;
+    border-radius: brand.$border-radius-md;
+    background: brand.$danger-bg;
+    color: brand.$color-danger;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+
+    .btn-link {
+        padding: 0 4px;
+        color: brand.$color-danger;
+        font-size: inherit;
+        text-decoration: underline;
+    }
+
+    .btn-icon {
+        color: brand.$color-danger;
+    }
+}
+
+.recording-shape__combine-error-text {
+    flex: 1 1 12rem;
+}
+
+// Splitting a subsection: under its row, a box with its lines the teacher says, in a list that scrolls when long.
+// The subsection's number over its lines ("SUBSECTION 2"); the author picks the line the new one starts with, and a
+// dashed cut line over it names it ("Subsection 3 starts here"). Pointing at a line says "Start here".
+.recording-shape__split {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-4;
+    margin: brand.$spacing-3 0 0 $shape-indent;
+    padding: brand.$spacing-4;
+    border: 1px solid $rc-line;
+    border-radius: 12px;
+    background: brand.$color-white;
+}
+
+// Nothing to choose yet, or nothing to split: one short line under the subsection, with a × to close it.
+.recording-shape__split-notice {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
+    margin: brand.$spacing-3 0 0 $shape-indent;
+    padding: 4px 4px 4px brand.$spacing-3;
+    border-radius: 8px;
+    background: $rc-panel;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+
+    .btn-icon {
+        margin-left: auto;
+        color: $rc-text-soft;
+    }
+
+    &[role="alert"] {
+        background: brand.$danger-bg;
+        color: brand.$color-danger;
+
+        .btn-icon {
+            color: brand.$color-danger;
+        }
+    }
+}
+
+.recording-shape__split-notice-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: $rc-accent;
+
+    [role="alert"] > & {
+        color: brand.$color-danger;
+    }
+}
+
+.recording-shape__split-notice-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.recording-shape__split-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.recording-shape__split-title {
+    margin: 0;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption + 1;
+    font-weight: brand.$font-weight-semibold;
+}
+
+.recording-shape__split-note {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+}
+
+// The lines on a soft panel, with room around each, so the chosen one's background never meets an edge.
+.recording-shape__split-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 20rem;
+    margin: 0;
+    padding: brand.$spacing-2;
+    overflow-y: auto;
+    border-radius: 10px;
+    background: $rc-panel;
+    list-style: none;
+}
+
+// "SUBSECTION 2" over the lines, as over a subsection's title.
+.recording-shape__split-part {
+    @extend %recording-outline-label;
+    padding: brand.$spacing-1 brand.$spacing-3 0;
+    color: $rc-text-soft;
+}
+
+// The cut: a dashed teal line across, with the scissors and the new subsection's name on it.
+.recording-shape__split-cut {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
+    margin: brand.$spacing-2 0 2px;
+    padding: 0 brand.$spacing-3;
+    color: $rc-accent;
+    font-size: 0.75rem;
+    font-weight: brand.$font-weight-semibold;
+    letter-spacing: 0.04em;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &::after {
+        flex: 1;
+        border-top: 1.5px dashed $rc-tint-strong;
+        content: "";
+    }
+}
+
+.recording-shape__split-cut-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
+// One line: its time, then its words, then (when pointed at) "Start here". A button, but the first line.
+.recording-shape__split-row {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: brand.$spacing-3;
+    width: 100%;
+    padding: 6px brand.$spacing-3;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: brand.$color-espresso;
+    text-align: left;
+
+    @at-root button#{&} {
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: brand.$color-white;
+
+            .recording-shape__split-hint {
+                opacity: 1;
+            }
+        }
+
+        &:focus-visible {
+            outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+            outline-offset: -2px;
+        }
+    }
+
+    .recording-shape__split-line--chosen & {
+        background: brand.$color-white;
+        box-shadow: 0 1px 2px rgba(42, 38, 34, 0.08);
+
+        .recording-shape__split-hint {
+            display: none;
+        }
+    }
+}
+
+.recording-shape__split-time {
+    color: $rc-text-soft;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.recording-shape__split-text {
+    font-size: 1rem;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.recording-shape__split-hint {
+    color: $rc-accent;
+    font-size: 0.75rem;
+    font-weight: brand.$font-weight-semibold;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity brand.$interaction-transition;
+}
+
+.recording-shape__split-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: brand.$spacing-2 brand.$spacing-3;
+}
+
+.recording-shape__split-confirm {
+    flex: 1 1 16rem;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+}
+
 // A lesson's transcript, as on the transcript screen: a ▶ time per line, the line being heard on
 // pale blue, parts not written down in grey italics. Marked off by a line at its left; scrolls when long.
 .recording-shape__transcript {
@@ -2917,8 +3239,8 @@ $shape-seek-handle: 10px;
         gap: brand.$spacing-1;
     }
 
-    .recording-shape__unit > .recording-shape__field-group,
-    .recording-shape__unit > .recording-shape__transcript {
+    .recording-shape__unit-body > .recording-shape__field-group,
+    .recording-shape__unit-body > .recording-shape__transcript {
         margin-right: 0;
     }
 }
@@ -3013,9 +3335,27 @@ span.recording-shape__transcript-time {
 }
 
 .recording-shape__saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: $rc-text-soft;
 
     &--problem {
+        padding: 2px 10px 2px 6px;
+        border-radius: 999px;
+        background: brand.$danger-bg;
+        color: brand.$color-danger;
+        font-weight: brand.$font-weight-medium;
+    }
+}
+
+.recording-shape__saved-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: brand.$success-text;
+
+    .recording-shape__saved--problem & {
         color: brand.$color-danger;
     }
 }
@@ -3028,6 +3368,79 @@ span.recording-shape__transcript-time {
 .recording-shape__actions {
     display: flex;
     justify-content: flex-end;
+}
+
+
+// After regrouping: a slim one-line bar, the message, then Undo as a light text button, then close.
+// Paragon puts the toast in its own container at the end of the page, so it's styled by its own class.
+$recording-toast-bg: color.mix($rc-accent, #000, 62%);
+
+.toast.recording-toast {
+    &.show {
+        flex-direction: row;
+        align-items: center;
+        gap: brand.$spacing-2;
+    }
+
+    padding: 10px 8px 10px brand.$spacing-4;
+    border-radius: 10px;
+    background: $recording-toast-bg;
+    font-family: $recording-font-ui;
+
+    @media (min-width: 768px) {
+        min-width: 22rem;
+        max-width: 30rem;
+    }
+
+    // The message and the close button come out of the header so all three sit on one line.
+    .toast-header {
+        display: contents;
+    }
+
+    .toast-header p {
+        order: 1;
+        flex: 1;
+        padding: 0;
+        color: brand.$color-white;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+    }
+
+    > .btn {
+        order: 2;
+        margin: 0;
+        align-self: center;
+        padding: 4px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: color.mix($rc-accent, brand.$color-white, 25%);
+        font-weight: brand.$font-weight-semibold;
+
+        &:hover,
+        &:focus {
+            background: rgb(255 255 255 / 0.12);
+            color: brand.$color-white;
+        }
+    }
+
+    .toast-header-btn-container {
+        order: 3;
+        margin: 0;
+        align-self: center;
+
+        .btn-icon {
+            width: 2rem;
+            height: 2rem;
+            color: rgb(255 255 255 / 0.7);
+
+            &:hover,
+            &:focus {
+                background: rgb(255 255 255 / 0.12);
+                color: brand.$color-white;
+            }
+        }
+    }
 }
 
 
