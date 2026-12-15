@@ -439,6 +439,11 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     }
 }
 
+// A button whose arrow icon should point down, to the subsections below, as the same action's icon in the ⋯ menu.
+.recording-shape__icon-down .pgn__icon {
+    transform: scaleY(-1);
+}
+
 // Not nested as "&--danger" above: that would make ".dropdown-item--danger", a class nothing has.
 .recording-more__item.recording-more__item--danger {
     .recording-more__icon,
