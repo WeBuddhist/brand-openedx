@@ -649,6 +649,56 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     font-size: brand.$font-size-caption;
 }
 
+// The texts of the prayers chanted in the recording: a short list of files, then the button to add more.
+.recording-upload__prayers-list {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: brand.$spacing-3 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recording-upload__prayer {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
+    padding: brand.$spacing-2 brand.$spacing-3;
+    border: 1px solid $rc-line;
+    border-radius: brand.$border-radius-md;
+    background: $rc-panel;
+}
+
+.recording-upload__prayer-icon {
+    flex-shrink: 0;
+    color: $rc-accent;
+}
+
+.recording-upload__prayer-name {
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    color: brand.$color-espresso;
+    font-weight: brand.$font-weight-medium;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recording-upload__prayer-meta {
+    flex-shrink: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+}
+
+.recording-upload__prayers-add {
+    margin-top: brand.$spacing-3;
+}
+
+.recording-upload__prayers-rules {
+    display: block;
+    margin: brand.$spacing-2 0 0;
+}
+
 .recording-upload__grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -2175,6 +2225,36 @@ $recording-voice-colours: (
     }
 }
 
+// Chanting matched to one of the author's prayer texts: which prayer above, the prayer as written, and what
+// speech-to-text heard on request, smaller and softer.
+.recording-transcript__prayer-label {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+// A prayer as written keeps its verse lines.
+.recording-transcript__text--prayer {
+    white-space: pre-line;
+}
+
+.recording-transcript__prayer-toggle.btn-link {
+    padding: 0;
+    color: $rc-accent;
+    font-size: brand.$font-size-caption;
+}
+
+.recording-transcript__prayer-heard {
+    margin: brand.$spacing-1 0 0;
+    padding-left: brand.$spacing-3;
+    border-left: 2px solid $rc-line;
+    color: $rc-text-soft;
+    font-size: 1rem;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
 .recording-transcript__undo.btn-link {
     padding: 0;
     color: $rc-accent;
@@ -2937,6 +3017,12 @@ $shape-seek-handle: 10px;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     line-height: brand.$line-height-caption;
+}
+
+// The prayers the course shows with a subsection's chanting.
+.recording-shape__prayers-note {
+    margin-top: brand.$spacing-2;
+    color: brand.$color-espresso;
 }
 
 .recording-shape__unit-empty {
