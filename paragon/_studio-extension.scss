@@ -437,17 +437,18 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
         background: none;
         opacity: 0.5;
     }
+}
 
-    &--danger {
-        .recording-more__icon,
-        .recording-more__label {
-            color: brand.$color-danger;
-        }
+// Not nested as "&--danger" above: that would make ".dropdown-item--danger", a class nothing has.
+.recording-more__item.recording-more__item--danger {
+    .recording-more__icon,
+    .recording-more__label {
+        color: brand.$color-danger;
+    }
 
-        &:hover,
-        &:focus {
-            background: color.mix(brand.$danger-bg, brand.$color-white, 50%);
-        }
+    &:hover,
+    &:focus {
+        background: color.mix(brand.$danger-bg, brand.$color-white, 50%);
     }
 }
 
