@@ -744,29 +744,70 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     margin-bottom: brand.$spacing-4;
 }
 
+// Like the progress screens' header: a square badge, then the title with the recording's name under it.
 .recording-failed__header {
     display: flex;
     align-items: center;
-    gap: brand.$spacing-2;
-    margin-bottom: brand.$spacing-3;
+    gap: brand.$spacing-4;
+    margin-bottom: brand.$spacing-4;
+}
+
+.recording-failed__badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: brand.$border-radius-md;
+    background: color.mix(brand.$color-danger, brand.$color-white, 10%);
 }
 
 .recording-failed__icon {
+    width: 24px;
+    height: 24px;
     color: brand.$color-danger;
+}
+
+.recording-failed__heading-text {
+    min-width: 0;
 }
 
 .recording-failed__heading {
     @extend %recording-screen-title;
 }
 
-.recording-failed__file,
+.recording-failed__file {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// What went wrong: the one thing to read, at a comfortable line length.
 .recording-failed__reason {
-    margin-bottom: brand.$spacing-2;
+    max-width: 60ch;
+    margin: 0 0 brand.$spacing-6;
     color: brand.$color-espresso;
+    font-size: brand.$font-size-body;
+    line-height: 1.6;
+}
+
+// What to do: the hint on the left, the buttons on the right (stacked on narrow screens).
+.recording-failed__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    padding-top: brand.$spacing-4;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-failed__help {
-    margin-bottom: brand.$spacing-4;
+    margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
@@ -776,6 +817,7 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: brand.$spacing-2;
+    margin-left: auto;
 }
 
 
@@ -1801,6 +1843,13 @@ $recording-voice-colours: (
     margin: 0;
 }
 
+// Under a voice tagged as chanting, when the author uploaded prayer texts: what it will be matched to.
+.recording-voices__prayers-note {
+    margin: 6px 0 0;
+    color: $rc-accent;
+    font-size: brand.$font-size-caption;
+}
+
 .recording-voices__footer {
     display: flex;
     flex-wrap: wrap;
@@ -2104,6 +2153,17 @@ $recording-voice-colours: (
 .recording-transcript__summary {
     margin-right: auto;
     color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+}
+
+// How the chanting matched the author's prayer texts, under the toolbar.
+.recording-transcript__chanting-summary {
+    margin: brand.$spacing-3 0 0;
+    padding: brand.$spacing-2 brand.$spacing-3;
+    border-left: 3px solid brand.$color-saffron;
+    border-radius: brand.$border-radius-md;
+    background: $rc-panel;
+    color: brand.$color-espresso;
     font-size: brand.$font-size-caption;
 }
 
