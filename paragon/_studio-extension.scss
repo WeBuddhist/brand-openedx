@@ -3853,6 +3853,17 @@ $shape-seek-handle: 10px;
     font-style: italic;
 }
 
+// Chanting matched to a prayer text: "Chanting · Heart Sutra" in small grey, then the prayer as written, its verse
+// lines kept.
+.recording-shape__transcript-prayer {
+    display: flex;
+    flex-direction: column;
+}
+
+.recording-shape__transcript-prayer-text {
+    white-space: pre-line;
+}
+
 // A line's time: plain, not a pill. A small teal ▶ and the time in grey; teal when pointed at or
 // while its line is heard.
 .recording-shape__transcript-time {
