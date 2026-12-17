@@ -1685,6 +1685,14 @@ $step-line: 2px;
     }
 }
 
+// The last step once the course is ready: on screen, and done like the others.
+.recording-steps__step--finished .recording-steps__number {
+    border-color: brand.$success-bg;
+    background: brand.$success-bg;
+    box-shadow: none;
+    color: brand.$success-text;
+}
+
 // On a phone: the dots in a row, with only the step on screen named (the others still read out).
 @media (max-width: 992px) {
     .recording-steps {
@@ -4481,26 +4489,48 @@ $recording-toast-bg: color.mix($rc-accent, #000, 62%);
 
 // ----------------------------------------------------------------------------
 // Draft course ready (src/course-from-recording/course-ready/CourseReadyScreen.tsx)
-// Design step 7: what was added, as the course outline shows it, and the way there.
+// Design step 7: that it worked, what was added, as the course outline shows it, and the way there. Laid out like the
+// screen that says processing stopped: the other way a recording can end.
 // ----------------------------------------------------------------------------
 
 .recording-ready {
     @extend %recording-card;
-    display: flex;
-    flex-direction: column;
-    gap: brand.$spacing-4;
 }
 
 .recording-ready__header {
     display: flex;
     align-items: center;
-    gap: brand.$spacing-3;
+    gap: brand.$spacing-4;
+    margin-bottom: brand.$spacing-6;
+
+    // The text takes several lines on a phone: the badge stays beside the title.
+    @media (max-width: 600px) {
+        align-items: flex-start;
+        gap: brand.$spacing-3;
+    }
+}
+
+// The green of the steps that are done. It comes in as the page does: the one thing that moves, as everything is done.
+.recording-ready__badge {
+    @extend .recording-failed__badge;
+    background: brand.$success-bg;
+    animation: recording-ready-done 360ms brand.$ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes recording-ready-done {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
 }
 
 .recording-ready__icon {
-    flex: none;
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
     color: brand.$success-text;
 }
 
@@ -4508,45 +4538,29 @@ $recording-toast-bg: color.mix($rc-accent, #000, 62%);
     @extend %recording-screen-title;
 }
 
-.recording-ready__intro,
+.recording-ready__intro {
+    margin: 2px 0 0;
+    color: $rc-text-soft;
+    text-wrap: pretty;
+}
+
 .recording-ready__note {
     margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
-.recording-ready__stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: brand.$spacing-3;
-    margin: 0;
-}
-
-.recording-ready__stat {
-    padding: brand.$spacing-3 brand.$spacing-4;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-
-    dt {
-        color: $rc-text-soft;
-        font-size: brand.$font-size-caption;
-        font-weight: brand.$font-weight-body;
-    }
-
-    dd {
-        margin: 0;
-        color: brand.$color-espresso;
-        font-size: brand.$font-size-h4;
-        font-weight: brand.$font-weight-semibold;
-        font-variant-numeric: tabular-nums;
-    }
+.recording-ready__added {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 brand.$spacing-4;
+    margin-bottom: brand.$spacing-3;
 }
 
 .recording-ready__heading {
-    margin: brand.$spacing-2 0 0;
-    color: brand.$color-espresso;
-    font-size: brand.$font-size-body;
-    font-weight: brand.$font-weight-semibold;
+    @extend .recording-upload__heading;
 }
 
 .recording-ready__outline {
@@ -4563,11 +4577,18 @@ $recording-toast-bg: color.mix($rc-accent, #000, 62%);
 }
 
 .recording-ready__section-title {
-    display: block;
-    padding: brand.$spacing-2 brand.$spacing-4;
+    margin: 0;
+    padding: brand.$spacing-1 brand.$spacing-4;
     background: $rc-panel;
     color: brand.$color-espresso;
+    font-size: 1rem;
     font-weight: brand.$font-weight-semibold;
+    line-height: 2.1; // room for Jomolhari's stacked letters, as in the rows
+    overflow-wrap: anywhere;
+
+    [lang="bo"] {
+        font-size: 1.125rem;
+    }
 }
 
 .recording-ready__lessons {
@@ -4578,9 +4599,9 @@ $recording-toast-bg: color.mix($rc-accent, #000, 62%);
 
 .recording-ready__lesson {
     display: flex;
-    align-items: center;
-    gap: brand.$spacing-3;
-    padding: brand.$spacing-2 brand.$spacing-4;
+    align-items: baseline;
+    gap: brand.$spacing-4;
+    padding: brand.$spacing-1 brand.$spacing-4;
     border-top: 1px solid color.mix($rc-line, brand.$color-white, 60%);
 }
 
@@ -4588,27 +4609,61 @@ $recording-toast-bg: color.mix($rc-accent, #000, 62%);
     flex: 1;
     min-width: 0;
     color: brand.$color-espresso;
+    font-size: 1.0625rem;
+    line-height: 2.1;
+    overflow-wrap: anywhere;
 }
 
-.recording-ready__lesson-meta {
+.recording-ready__length {
     flex: none;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
 }
 
-.recording-ready__badge {
-    flex: none;
-    padding: 2px 8px;
-    border-radius: brand.$border-radius-full;
-    background: brand.$warning-bg;
-    color: brand.$warning-text;
-    font-size: 0.75rem;
-    font-weight: brand.$font-weight-medium;
+.recording-ready__deleted {
+    margin-top: brand.$spacing-3;
+}
+
+// Where to go on from here, kept in view at the bottom of a long list.
+.recording-ready__footer {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    margin-top: brand.$spacing-6;
+    margin-bottom: -#{brand.$spacing-3}; // the card's own space is under it
+    padding: brand.$spacing-3 0;
+    border-top: 1px solid $rc-line;
+    background: brand.$color-white;
+
+    > p {
+        flex: 1 1 14rem;
+        text-wrap: pretty;
+    }
+
+    // A phone has no room to spare for it: there it comes after the list.
+    @media (max-width: 600px) {
+        position: static;
+    }
 }
 
 .recording-ready__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: brand.$spacing-3;
     justify-content: flex-end;
+    gap: brand.$spacing-3;
+    margin-left: auto;
+
+    // One over the other, each as wide as the page: the main one last, nearest the thumb.
+    @media (max-width: 600px) {
+        flex: 1 1 100%;
+
+        .btn {
+            flex: 1 1 auto;
+        }
+    }
 }
