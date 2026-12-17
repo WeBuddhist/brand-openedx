@@ -334,6 +334,13 @@ $recording-seek-handle: 10px;
     // A radio button: a ring, with a teal dot (and a white gap round it) when chosen.
     .recording-radio {
         border-radius: 50%;
+        transition: border-color brand.$interaction-transition, box-shadow brand.$interaction-transition;
+
+        // The dot is there all along, under white that draws back to a ring when chosen: so it grows from the middle.
+        &,
+        &:focus {
+            box-shadow: inset 0 0 0 10px brand.$color-white, inset 0 0 0 10px $rc-accent;
+        }
 
         &:checked {
             background-color: brand.$color-white;
@@ -607,10 +614,21 @@ $recording-seek-handle: 10px;
     background: brand.$color-white;
     cursor: pointer;
     transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition,
-        box-shadow brand.$interaction-transition;
+        box-shadow brand.$interaction-transition, transform 160ms brand.$ease-out;
 
     &:hover {
         border-color: brand.$color-saffron;
+    }
+
+    // Wide, so it gives less than a button does.
+    .recording-choice:not(:disabled) &:active {
+        transform: scale(0.98);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .recording-choice:not(:disabled) &:active {
+            transform: none;
+        }
     }
 
     &--invalid {
@@ -739,6 +757,31 @@ $recording-seek-handle: 10px;
     }
 }
 
+// The buttons give a little when pressed, on this screen and on the two that take its place.
+.recording-upload,
+.recording-processing,
+.recording-failed {
+    .btn:not(.btn-link) {
+        transition: background brand.$interaction-transition,
+            border-color brand.$interaction-transition,
+            color brand.$interaction-transition,
+            box-shadow brand.$interaction-transition,
+            transform 160ms brand.$ease-out;
+    }
+
+    .btn:not(.btn-link, :disabled, .disabled):active,
+    .recording-upload__drop:active .recording-upload__browse {
+        transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn:not(.btn-link, :disabled, .disabled):active,
+        .recording-upload__drop:active .recording-upload__browse {
+            transform: none;
+        }
+    }
+}
+
 .recording-upload__title {
     @extend %recording-screen-title;
     margin-bottom: 6px;
@@ -838,7 +881,7 @@ $recording-seek-handle: 10px;
         border-radius: 2px;
         background: color.mix(brand.$color-dharma-teal, brand.$color-white, 34%);
         transform: scaleY(0.6);
-        transition: transform 0.3s ease-out, background-color 0.3s ease-out;
+        transition: transform 200ms brand.$ease-out, background-color 200ms ease;
     }
 
     .recording-upload__slot--dragging & span {
@@ -917,10 +960,20 @@ $recording-seek-handle: 10px;
     background: $rc-accent;
     color: brand.$color-white;
     cursor: pointer;
-    transition: background-color brand.$interaction-transition;
+    transition: background-color brand.$interaction-transition, transform 160ms brand.$ease-out;
 
     &:hover {
         background: $rc-accent-hover;
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:active {
+            transform: none;
+        }
     }
 
     &:focus-visible {
@@ -1021,19 +1074,61 @@ $recording-seek-handle: 10px;
     @extend %recording-danger-button;
 }
 
-// The questions come in once there is a recording.
-.recording-upload__questions {
-    animation: recording-upload-reveal 0.28s ease-out;
+// The questions come in when the first recording is chosen; not when the form is back after an upload that stopped,
+// or opens already filled in.
+.recording-upload__questions--arriving {
+    animation: recording-upload-reveal 280ms brand.$ease-out 60ms backwards; // a moment after the player, below
 
     @media (prefers-reduced-motion: reduce) {
-        animation: none;
+        animation-name: recording-upload-fade;
     }
+}
+
+// The recording settles into the place of the area it was dropped on.
+.recording-upload__slot--arriving .recording-upload__file {
+    animation: recording-upload-settle 200ms brand.$ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-name: recording-upload-fade;
+    }
+}
+
+// What the answer "The teacher and others" adds comes down from it.
+.recording-upload__added {
+    transition: opacity 200ms brand.$ease-out, transform 200ms brand.$ease-out;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 200ms ease;
+    }
+}
+
+// The upload's progress takes the form's place: the card stays, what is in it changes.
+.recording-processing--arriving > * {
+    animation: recording-upload-fade 200ms ease;
 }
 
 @keyframes recording-upload-reveal {
     from {
         opacity: 0;
         transform: translateY(8px);
+    }
+}
+
+@keyframes recording-upload-settle {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+@keyframes recording-upload-fade {
+    from {
+        opacity: 0;
     }
 }
 
@@ -1714,24 +1809,41 @@ $step-line: 2px;
     background: $rc-tint;
 }
 
-// The width is set by the screen from the step's progress.
+// As wide as the bar, and slid in from the left: the screen sets how far, from the step's progress.
 .recording-processing__bar-fill {
+    width: 100%;
     height: 100%;
     border-radius: brand.$border-radius-full;
     background: brand.$color-saffron;
-    transition: width 0.6s ease-out;
+    transform: translateX(-100%);
+    transition: transform 600ms linear;
 }
 
 // Before the first progress arrives: a short bar sliding across.
 .recording-processing__bar--starting .recording-processing__bar-fill {
-    position: absolute;
     width: 30%;
     animation: recording-processing-slide 1.4s ease-in-out infinite;
 }
 
+// In widths of the short bar itself: 100% / 30% of them fit in the whole bar.
 @keyframes recording-processing-slide {
-    from { left: -30%; }
-    to { left: 100%; }
+    from { transform: translateX(-100%); }
+    to { transform: translateX(334%); }
+}
+
+// All of it is sent and the next thing is being started: the full bar stays, breathing.
+.recording-processing__bar--finishing .recording-processing__bar-fill {
+    animation: recording-processing-breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes recording-processing-breathe {
+    from { opacity: 1; }
+    to { opacity: 0.55; }
+}
+
+@keyframes recording-processing-wait {
+    from { opacity: 0.2; }
+    to { opacity: 0.45; }
 }
 
 .recording-processing__percent {
@@ -1840,9 +1952,19 @@ $step-line: 2px;
 
 @media (prefers-reduced-motion: reduce) {
     .recording-processing__activity span,
-    .recording-processing__bar--starting .recording-processing__bar-fill,
     .recording-processing__stage--current .recording-processing__marker {
         animation: none;
+    }
+
+    .recording-processing__bar-fill {
+        transition: none;
+    }
+
+    // Nothing slides: the whole bar, pale, breathes. A short bar standing still would look like a stuck 30 %.
+    .recording-processing__bar--starting .recording-processing__bar-fill {
+        width: 100%;
+        transform: none;
+        animation: recording-processing-wait 1.2s ease-in-out infinite alternate;
     }
 }
 
