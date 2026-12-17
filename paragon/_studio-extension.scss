@@ -2409,10 +2409,13 @@ $step-line: 2px;
 
 
 // ----------------------------------------------------------------------------
-// Check the written teaching (src/course-from-recording/transcript/TranscriptScreen.tsx)
-// Calm, like the rest of Studio: a white card, plain rows with thin dividers, colour only for the line
-// being heard and the lines to check.
+// Check the written teaching (src/course-from-recording/transcript/)
+// A page to read: the teaching's text, with its times beside it, and as little else as can be. Colour is only for
+// the line being heard and the mark at a line that may be wrong.
 // ----------------------------------------------------------------------------
+
+$transcript-time: 3.5rem; // the column of the times
+$transcript-gutter: 20px; // beside the text, inside a line's own colour: the mark and the ▶
 
 .recording-transcript {
     @extend %recording-card;
@@ -2421,252 +2424,380 @@ $step-line: 2px;
     gap: brand.$spacing-4;
 }
 
+.recording-transcript__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: brand.$spacing-2 brand.$spacing-4;
+}
+
 .recording-transcript__title {
     @extend %recording-screen-title;
-    margin-bottom: brand.$spacing-1;
+    margin-bottom: 6px;
 }
 
 .recording-transcript__intro {
     margin: 0;
     color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
 }
 
-// The player stays in view while the author reads down the transcript.
+.recording-transcript__download.btn {
+    margin: -6px (-(brand.$spacing-3)) 0 0; // its text in line with the card's other edges
+    padding-right: brand.$spacing-3;
+    padding-left: brand.$spacing-3;
+}
+
+// The same player as a chosen recording has on the upload screen, on one line. It stays in view while the author
+// reads down the transcript.
 .recording-transcript__player {
     position: sticky;
     z-index: 2;
-    top: brand.$spacing-2;
-    width: 100%;
-    height: 40px;
-    // White behind and around it, so the lines scrolling underneath don't show through.
-    background: brand.$color-white;
-    box-shadow: 0 0 0 brand.$spacing-2 brand.$color-white;
-}
-
-.recording-transcript__toolbar {
+    top: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: brand.$spacing-2 brand.$spacing-6;
-    padding-bottom: brand.$spacing-3;
+    gap: brand.$spacing-4;
+    padding: brand.$spacing-2 0;
     border-bottom: 1px solid $rc-line;
+    background: brand.$color-white;
 }
 
-.recording-transcript__summary {
-    margin-right: auto;
+.recording-transcript__play {
+    @extend .recording-upload__play;
+    position: relative;
+    flex: none;
+    width: brand.$minimum-touch-target;
+    height: brand.$minimum-touch-target;
+
+    // A long recording takes a moment to load: a ring turns round the button until it is heard.
+    &--loading::before {
+        content: "" !important; // the brand takes it off pressed buttons
+        position: absolute;
+        inset: -5px;
+        border: 2px solid $rc-tint-strong;
+        border-top-color: $rc-accent;
+        border-radius: 50%;
+        animation: recording-processing-turn 0.9s linear infinite, recording-upload-fade 200ms ease 250ms backwards;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: recording-upload-fade 200ms ease 250ms backwards;
+        }
+    }
+}
+
+.recording-transcript__seek {
+    @include recording-seek;
+    flex: 1;
+    min-width: 0;
+    height: 1.5rem;
+
+    &::-webkit-slider-thumb {
+        transform: scale(1);
+    }
+
+    &::-moz-range-thumb {
+        transform: scale(1);
+    }
+}
+
+.recording-transcript__clock {
+    flex: none;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
-}
-
-// How the chanting matched the author's prayer texts, under the toolbar.
-.recording-transcript__chanting-summary {
-    margin: brand.$spacing-3 0 0;
-    padding: brand.$spacing-2 brand.$spacing-3;
-    border-left: 3px solid brand.$color-saffron;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-    color: brand.$color-espresso;
-    font-size: brand.$font-size-caption;
-}
-
-.recording-transcript__filter {
-    margin: 0;
-    font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
 }
 
 .recording-transcript__lines {
-    margin: 0;
+    margin: 0 (-$transcript-gutter);
     padding: 0;
     list-style: none;
+
+    @media (max-width: 768px) {
+        margin: 0 (-(brand.$spacing-3));
+    }
 }
 
-// One line: its time, the text (with any note below it), and Correct.
+// One line: its time, the text (with any note below it), and the pencil. A click on it plays it.
 .recording-transcript__line {
+    position: relative;
     display: grid;
-    grid-template-columns: 92px minmax(0, 1fr) auto;
-    gap: brand.$spacing-3;
+    grid-template-columns: $transcript-time minmax(0, 1fr) brand.$minimum-touch-target;
+    column-gap: brand.$spacing-2;
     align-items: start;
-    // The same left padding on every line, so the times form one straight column whether or not a line
-    // carries the mark below.
-    padding: brand.$spacing-3 0 brand.$spacing-3 brand.$spacing-3;
-    border-bottom: 1px solid color.mix($rc-line, brand.$color-white, 60%);
+    padding: brand.$spacing-2 $transcript-gutter;
+    border-radius: brand.$border-radius-md;
+    cursor: pointer;
+    transition: background-color brand.$interaction-transition;
 
-    // A line the computer was unsure about: a thin saffron mark at the left.
-    &--check {
-        box-shadow: inset 3px 0 0 brand.$color-saffron;
+    &:hover {
+        background: $rc-panel;
     }
 
     // The line being heard.
-    &--playing {
+    &--playing,
+    &--playing:hover {
         background: $rc-tint;
     }
 
+    // One that may be wrong, until the author has looked at it.
+    &--check::before {
+        content: "";
+        position: absolute;
+        top: brand.$spacing-3;
+        bottom: brand.$spacing-3;
+        left: 0;
+        width: 3px;
+        border-radius: 2px;
+        background: brand.$color-saffron;
+    }
+
+    &--editing,
+    &--editing:hover {
+        background: none;
+        cursor: auto;
+    }
+
+    @media (max-width: 768px) {
+        padding-right: brand.$spacing-3;
+        padding-left: brand.$spacing-3;
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr) brand.$minimum-touch-target;
+    }
 }
 
-// Edit, on every line: quiet, so a long transcript doesn't turn into a column of buttons.
-.recording-transcript__correct.btn {
-    padding: 2px brand.$spacing-2;
-    color: $rc-accent;
-    font-size: brand.$font-size-caption;
-    white-space: nowrap;
-
-    .pgn__icon {
-        width: 16px;
-        height: 16px;
-    }
-
-    &:hover {
-        background: $rc-tint;
-        color: $rc-accent;
-    }
-
-    &:disabled {
-        opacity: 0.4;
-    }
-}
-
-// A part that was not written down: one short grey row.
-.recording-transcript__line--skipped {
-    grid-template-columns: 92px minmax(0, 1fr);
+// ▶ shows when the line is pointed at or heard: the time alone says enough until then.
+.recording-transcript__time {
+    display: inline-flex;
     align-items: center;
-    padding-top: brand.$spacing-2;
-    padding-bottom: brand.$spacing-2;
-}
-
-.recording-transcript__skipped {
+    gap: 2px;
+    height: 2.25rem; // as the first line of the text
+    padding: 0;
+    border: 0;
+    border-radius: brand.$border-radius-sm;
+    background: none;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
-    font-style: italic;
-}
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
 
-// ▶ and the time: the tool's play pill. Filled while its line is heard.
-.recording-transcript__time {
-    @extend %recording-play-pill;
-    justify-self: start;
-    margin-top: 4px;
+    .recording-transcript__line--playing & {
+        color: $rc-accent;
+        font-weight: brand.$font-weight-semibold;
+    }
 
-    &--active {
-        @include recording-play-pill-active;
+    &:focus-visible {
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 2px;
     }
 }
 
 .recording-transcript__time-icon {
-    width: 18px;
-    height: 18px;
-}
+    position: absolute;
+    left: 3px;
+    width: 17px;
+    height: 17px;
+    color: $rc-accent;
+    opacity: 0;
 
-// Parts not written down: the same button, quieter.
-.recording-transcript__line--skipped .recording-transcript__time:not(.recording-transcript__time--active) {
-    margin-top: 0;
-    color: $rc-text-soft;
+    .recording-transcript__line:hover &,
+    .recording-transcript__line--playing &,
+    .recording-transcript__time:focus-visible & {
+        opacity: 1;
+    }
+
+    // Nothing is pointed at on a touch screen: there it is always beside the time.
+    @media (hover: none) {
+        position: static;
+        opacity: 1;
+    }
 }
 
 .recording-transcript__body {
     min-width: 0;
+
+    // On a phone the time goes over the text, and the text gets the whole width.
+    @media (max-width: 600px) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
 }
 
 // Tibetan needs a larger size and taller lines than Latin text to read comfortably.
 .recording-transcript__text {
     margin: 0;
-    font-size: 1.125rem;
+    color: brand.$color-espresso;
+    font-size: 1.1875rem;
     line-height: 1.9;
     overflow-wrap: anywhere;
+
+    // A prayer as written keeps its verse lines.
+    &--prayer {
+        white-space: pre-line;
+    }
 }
 
-.recording-transcript__note {
-    margin: brand.$spacing-1 0 0;
-    color: $rc-accent;
+// Correct: a quiet pencil, so a long transcript doesn't turn into a column of buttons.
+.recording-transcript__correct {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: brand.$minimum-touch-target;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: brand.$border-radius-md;
+    background: none;
+    color: color.mix(brand.$color-warm-gray, brand.$color-white, 62%);
+    cursor: pointer;
+    transition: color brand.$interaction-transition, background-color brand.$interaction-transition;
+
+    .pgn__icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover {
+        background: $rc-tint-strong;
+        color: $rc-accent;
+    }
+
+    &:focus-visible {
+        color: $rc-accent;
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 600px) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    @media (pointer: coarse) {
+        height: brand.$minimum-touch-target;
+    }
+}
+
+// Someone else speaks: who, and for how long, as a pause in the text.
+.recording-transcript__skipped {
+    margin: 0;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
+    line-height: 2.25rem;
+}
 
-    strong {
-        font-weight: brand.$font-weight-semibold;
-    }
+.recording-transcript__line--skipped {
+    padding-top: 0;
+    padding-bottom: 0;
 
-    &--corrected {
-        color: $rc-text-soft;
+    @media (max-width: 600px) {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+
+        .recording-transcript__body {
+            grid-column: 2;
+            grid-row: 1;
+        }
     }
 }
 
-// Chanting matched to one of the author's prayer texts: which prayer above, the prayer as written, and what
-// speech-to-text heard on request, smaller and softer.
 .recording-transcript__prayer-label {
     margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
-    font-weight: brand.$font-weight-medium;
-}
-
-// A prayer as written keeps its verse lines.
-.recording-transcript__text--prayer {
-    white-space: pre-line;
-}
-
-.recording-transcript__prayer-toggle.btn-link {
-    padding: 0;
-    color: $rc-accent;
-    font-size: brand.$font-size-caption;
+    line-height: 2.25rem;
 }
 
 .recording-transcript__prayer-heard {
-    margin: brand.$spacing-1 0 0;
-    padding-left: brand.$spacing-3;
-    border-left: 2px solid $rc-line;
+    margin: brand.$spacing-1 0;
     color: $rc-text-soft;
     font-size: 1rem;
     line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
-.recording-transcript__undo.btn-link {
-    padding: 0;
-    color: $rc-accent;
-    font-size: inherit;
-    vertical-align: baseline;
+// Why a line may be wrong, or what the author did with it, and the one thing to press.
+.recording-transcript__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 brand.$spacing-2;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+
+    &--check {
+        color: brand.$color-espresso;
+    }
+}
+
+.recording-transcript__note-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: brand.$accent-active;
+}
+
+// A text button in a line: as high as its text, but easy to press.
+.recording-transcript__link.btn-link {
+    min-height: 2rem;
+    padding: 0 brand.$spacing-1;
+    font-size: brand.$font-size-caption;
+
+    @media (pointer: coarse) {
+        min-height: brand.$minimum-touch-target;
+    }
 }
 
 .recording-transcript__edit {
     display: flex;
     flex-direction: column;
     gap: brand.$spacing-2;
+    margin-left: -#{brand.$spacing-3 + 1px}; // the text stays where it was, with the box around it
+    padding-bottom: brand.$spacing-2;
+
+    @media (max-width: 600px) {
+        margin-left: 0;
+    }
+}
+
+.recording-transcript__line--editing .recording-transcript__body {
+    grid-column: 2 / -1;
+
+    @media (max-width: 600px) {
+        grid-column: 1 / -1;
+    }
 }
 
 .recording-transcript__textarea {
+    @extend %recording-field;
+    display: block;
     width: 100%;
-    padding: brand.$spacing-2 brand.$spacing-3;
-    border: 1px solid $rc-line;
-    border-radius: brand.$border-radius-md;
-    color: brand.$color-espresso;
-    font-size: 1.125rem;
+    padding: 0 brand.$spacing-3;
+    overflow: hidden; // it is as high as its text
+    font-size: 1.1875rem;
     line-height: 1.9;
-    resize: vertical;
-
-    &:focus {
-        border-color: brand.$color-saffron;
-        outline: none;
-        box-shadow: 0 0 0 2px color.mix(brand.$color-saffron, brand.$color-white, 30%);
-    }
+    resize: none;
 }
 
 .recording-transcript__edit-actions {
     display: flex;
     justify-content: flex-end;
     gap: brand.$spacing-2;
+
+    .btn {
+        min-height: 2.5rem;
+        padding: brand.$spacing-1 brand.$spacing-4;
+    }
 }
 
 .recording-transcript__error {
     margin: 0;
     color: brand.$color-danger;
     font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
 }
 
-.recording-transcript__empty {
-    margin: brand.$spacing-4 0 0;
-    color: $rc-text-soft;
-    text-align: center;
-}
-
-// The next step under the transcript ("Suggest a course"), kept in view at the bottom while reading.
+// What is left to do, kept in view at the bottom while reading.
 .recording-transcript__next {
     position: sticky;
     z-index: 2;
@@ -2674,11 +2805,16 @@ $step-line: 2px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: brand.$spacing-3;
+    justify-content: flex-end;
+    gap: brand.$spacing-2 brand.$spacing-4;
     padding: brand.$spacing-3 0;
     border-top: 1px solid $rc-line;
     background: brand.$color-white;
+
+    // A phone has no room to spare for it: there it comes after the last line.
+    @media (max-width: 600px) {
+        position: static;
+    }
 
     .recording-transcript__error {
         flex-basis: 100%;
@@ -2686,10 +2822,24 @@ $step-line: 2px;
 }
 
 .recording-transcript__next-text {
-    flex: 1 1 320px;
+    flex: 1 1 16rem;
+    min-width: 0;
+    font-size: brand.$font-size-caption;
+}
+
+.recording-transcript__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 brand.$spacing-1;
+    margin: 0;
+    color: brand.$color-espresso;
+    font-weight: brand.$font-weight-semibold;
+}
+
+.recording-transcript__after {
     margin: 0;
     color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
 }
 
 
