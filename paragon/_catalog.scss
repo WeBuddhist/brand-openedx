@@ -116,7 +116,7 @@
     text-align: center;
     // Overrides Paragon's serif heading font back to the UI font; the
     // sibling .partner-carousel__title is a <p> so it needs no such override.
-    font-family: brand.$font-family-brand-ui;
+    font-family: brand.$font-family-brand-label;
     font-size: brand.$font-size-h4;
     font-weight: brand.$font-weight-label;
     letter-spacing: 0;
@@ -399,6 +399,7 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 28px;
+    font-family: brand.$font-family-brand-label;
     font-size: brand.$font-size-label;
     font-weight: 600;
     letter-spacing: 0;
@@ -984,6 +985,7 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 24px;
+    font-family: brand.$font-family-brand-label;
     font-size: brand.$font-size-label;
     font-weight: 600;
     letter-spacing: 0;
@@ -1290,7 +1292,7 @@ $filter-panel-sticky-top: 88px;
     border: none;
     cursor: pointer;
     padding: 13px 0 11px;
-    font-family: brand.$font-family-brand-ui;
+    font-family: brand.$font-family-brand-label;
     font-size: brand.$font-size-label;
     letter-spacing: 0;
     font-weight: 700;

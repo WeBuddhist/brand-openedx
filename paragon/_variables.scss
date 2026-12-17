@@ -99,6 +99,10 @@ $font-family-jomolhari: 'Jomolhari';
 $font-family-literata: 'Literata';
 $font-family-brand-display: "Cormorant Garamond", $font-family-noto-serif-tibetan, Georgia, serif;
 $font-family-brand-ui: "DM Sans", $font-family-noto-serif-tibetan, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+// Small uppercase labels. The letter gaps are built into the font file, so only
+// Latin text is spaced; Tibetan and Chinese fall through to unspaced fonts.
+// Use with letter-spacing: 0.
+$font-family-brand-label: "DM Sans Spaced", $font-family-noto-serif-tibetan, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-family-sans-serif: $font-family-noto-serif-tibetan, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-family-base: $font-family-sans-serif;
 $font-family-course-content: $font-family-jomolhari, $font-family-sans-serif;
