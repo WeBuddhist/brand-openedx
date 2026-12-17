@@ -1,5 +1,6 @@
 // Studio Extension MFE-specific overrides.
 @use "sass:color";
+@use "sass:math";
 @use "./variables" as brand;
 @import "./overrides";
 @import "./common/studio-header";
@@ -399,6 +400,8 @@ $recording-seek-handle: 10px;
     display: flex;
     align-items: center;
     gap: brand.$spacing-3;
+    // As tall with the ⋯ menu as without it, so nothing under it moves from step to step.
+    min-height: calc(#{brand.$minimum-touch-target} + #{brand.$spacing-4} + 1px);
     margin-bottom: brand.$spacing-6;
     padding-bottom: brand.$spacing-4;
     border-bottom: 1px solid $rc-line;
@@ -1274,30 +1277,6 @@ $recording-seek-handle: 10px;
     margin: 0;
 }
 
-// While it uploads: how much is sent and how long the rest takes, under the bar; then the hint, and Cancel.
-.recording-upload__sent {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: brand.$spacing-1 brand.$spacing-4;
-    min-height: 1.5rem; // the same height while there is nothing to say
-    margin: brand.$spacing-2 0 brand.$spacing-6;
-    color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-    font-variant-numeric: tabular-nums;
-}
-
-.recording-upload__sending {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: brand.$spacing-3;
-
-    .recording-processing__note {
-        flex: 1 1 18rem;
-    }
-}
-
 
 // ----------------------------------------------------------------------------
 // Processing stopped (src/course-from-recording/failed/FailedScreen.tsx)
@@ -1723,116 +1702,83 @@ $step-line: 2px;
 // Processing (src/course-from-recording/progress/ProgressScreen.tsx)
 // ----------------------------------------------------------------------------
 
+// The recording's sound line, as on the upload screen, drawn as a mask ``$bars`` bars long: phrases that swell and fall
+// away, the same every time. What is behind it shows through the bars.
+@function recording-sound-line($bars, $height) {
+    $path: "";
+
+    @for $i from 0 to $bars {
+        $swell: math.abs(math.sin(math.$pi * ($i + 0.5) / 48));
+        $level: 0.1 + 0.9 * $swell * math.abs(math.sin($i * 1.7) * 0.6 + math.cos($i * 0.9) * 0.4);
+        $half: math.div(math.round($level * ($height - 4)), 2);
+        $path: $path + "M#{$i * 7 + 2} #{math.div($height, 2) - $half}v#{$half * 2}";
+    }
+
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='#{$bars * 7}' height='#{$height}' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E");
+}
+
 .recording-processing {
     @extend %recording-card;
-}
-
-.recording-processing__header {
     display: flex;
-    align-items: center;
-    gap: brand.$spacing-4;
-    margin-bottom: brand.$spacing-6;
-}
-
-// Four bars rising and falling like a sound level: something is being worked on.
-.recording-processing__activity {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    width: 44px;
-    height: 44px;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-
-    span {
-        width: 4px;
-        height: 18px;
-        border-radius: 2px;
-        background: brand.$color-saffron;
-        transform-origin: center;
-        animation: recording-processing-level 1.1s ease-in-out infinite;
-
-        &:nth-child(2) { animation-delay: -0.85s; }
-        &:nth-child(3) { animation-delay: -0.55s; }
-        &:nth-child(4) { animation-delay: -0.25s; }
-    }
-}
-
-// Waiting in the queue: the bars keep moving, slower and quieter, so the page never looks frozen.
-.recording-processing--queued .recording-processing__activity span {
-    background: $rc-line-strong;
-    animation-duration: 2.4s;
-}
-
-@keyframes recording-processing-level {
-    0%, 100% { transform: scaleY(0.35); }
-    50% { transform: scaleY(1); }
-}
-
-.recording-processing__heading {
-    min-width: 0;
+    flex-direction: column;
+    gap: brand.$spacing-6;
 }
 
 .recording-processing__title {
     @extend %recording-screen-title;
+    margin-bottom: 6px;
 }
 
-.recording-processing__recording {
-    margin: 2px 0 0;
-    overflow: hidden;
+.recording-processing__lead {
+    margin: 0;
+    text-wrap: pretty;
     color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
-.recording-processing__queued {
-    margin: 0 0 brand.$spacing-6;
-    color: brand.$color-espresso;
-}
-
+// In the recording's card (.recording-upload__file), under its name.
 .recording-processing__progress {
-    display: flex;
-    align-items: center;
-    gap: brand.$spacing-3;
-    margin-bottom: brand.$spacing-6;
+    grid-column: 1 / -1;
+    min-width: 0;
 }
 
-.recording-processing__bar {
-    position: relative;
-    flex: 1;
-    height: 8px;
+// The sound line as the progress bar: pale, and teal as far as the work has come, as in the tool's players.
+.recording-processing__line {
+    $line: recording-sound-line(144, 64);
+
+    height: 64px;
     overflow: hidden;
-    border-radius: brand.$border-radius-full;
-    background: $rc-tint;
+    background: color.mix(brand.$color-dharma-teal, brand.$color-white, 26%);
+    mask: $line left center / auto 100% repeat-x;
 }
 
-// As wide as the bar, and slid in from the left: the screen sets how far, from the step's progress.
-.recording-processing__bar-fill {
+// As wide as the line, and slid in from the left: the screen sets how far.
+.recording-processing__line-fill {
     width: 100%;
     height: 100%;
-    border-radius: brand.$border-radius-full;
-    background: brand.$color-saffron;
+    background: $rc-accent;
     transform: translateX(-100%);
     transition: transform 600ms linear;
 }
 
-// Before the first progress arrives: a short bar sliding across.
-.recording-processing__bar--starting .recording-processing__bar-fill {
+// Nothing is being done yet: the line breathes, slowly, so the page never looks frozen.
+.recording-processing__line--waiting {
+    animation: recording-processing-breathe 2.4s ease-in-out infinite alternate;
+}
+
+// At work, but how far isn't known yet: a light passes along the line.
+.recording-processing__line--starting .recording-processing__line-fill {
     width: 30%;
     animation: recording-processing-slide 1.4s ease-in-out infinite;
 }
 
-// In widths of the short bar itself: 100% / 30% of them fit in the whole bar.
+// In widths of the light itself: 100% / 30% of them fit in the whole line.
 @keyframes recording-processing-slide {
     from { transform: translateX(-100%); }
     to { transform: translateX(334%); }
 }
 
-// All of it is sent and the next thing is being started: the full bar stays, breathing.
-.recording-processing__bar--finishing .recording-processing__bar-fill {
+// All of it is done but the last bit: the full line stays, breathing.
+.recording-processing__line--finishing .recording-processing__line-fill {
     animation: recording-processing-breathe 1.2s ease-in-out infinite alternate;
 }
 
@@ -1846,70 +1792,75 @@ $step-line: 2px;
     to { opacity: 0.45; }
 }
 
-.recording-processing__percent {
-    flex: 0 0 auto;
-    min-width: 4.5em;
-    color: brand.$color-espresso;
+// How far it is on the left, how long the rest takes on the right.
+.recording-processing__so-far {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: brand.$spacing-1 brand.$spacing-4;
+    margin: brand.$spacing-3 0 0;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
-    font-weight: brand.$font-weight-medium;
-    text-align: right;
+
+    > :first-child {
+        color: brand.$color-espresso;
+        font-weight: brand.$font-weight-semibold;
+    }
+}
+
+.recording-processing__rows .recording-upload__row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
 }
 
 .recording-processing__stages {
     display: flex;
     flex-direction: column;
-    gap: brand.$spacing-2;
-    margin: 0 0 brand.$spacing-6;
+    gap: brand.$spacing-3;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 
+// The parts are marked as the steps down the left are: a green tick when done, a grey dot when still to come.
 .recording-processing__stage {
     display: flex;
-    align-items: center;
     gap: brand.$spacing-3;
-    font-size: brand.$font-size-body;
+    color: brand.$color-espresso;
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 .recording-processing__marker {
-    position: relative;
     display: inline-flex;
-    flex: 0 0 auto;
+    flex: none;
     align-items: center;
     justify-content: center;
     width: 20px;
     height: 20px;
+    margin-top: 2px;
     border-radius: 50%;
 }
 
 .recording-processing__check {
     width: 14px;
     height: 14px;
-    color: brand.$color-white;
 }
 
-.recording-processing__stage--done {
-    .recording-processing__marker {
-        background: brand.$success-text;
-    }
-
-    .recording-processing__stage-name {
-        color: brand.$color-espresso;
-    }
+.recording-processing__stage--done .recording-processing__marker {
+    background: brand.$success-bg;
+    color: brand.$success-text;
 }
 
 // The part being worked on: a small turning ring.
 .recording-processing__stage--current {
-    .recording-processing__marker {
-        border: 2px solid $rc-tint;
-        border-top-color: brand.$color-saffron;
-        animation: recording-processing-turn 0.9s linear infinite;
-    }
+    font-weight: brand.$font-weight-semibold;
 
-    .recording-processing__stage-name {
-        color: brand.$color-espresso;
-        font-weight: brand.$font-weight-medium;
+    .recording-processing__marker {
+        border: 2px solid $rc-tint-strong;
+        border-top-color: $rc-accent;
+        animation: recording-processing-turn 0.9s linear infinite;
     }
 }
 
@@ -1918,50 +1869,52 @@ $step-line: 2px;
 }
 
 .recording-processing__stage--pending {
+    color: $rc-text-soft;
+
     .recording-processing__marker::after {
         content: "";
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: $rc-line;
-    }
-
-    .recording-processing__stage-name {
-        color: $rc-text-soft;
+        background: $rc-line-strong;
     }
 }
 
-.recording-processing__note {
-    display: flex;
-    align-items: flex-start;
-    gap: brand.$spacing-2;
-    margin: 0;
-    padding: brand.$spacing-3 brand.$spacing-4;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-    color: brand.$color-espresso;
+// How far into the recording it has come: after the part's name, on the next line where there is no room.
+.recording-processing__place {
+    display: inline-block;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
+    font-weight: brand.$font-weight-body;
 }
 
-.recording-processing__note-icon {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    color: $rc-accent;
+.recording-processing__next-step,
+.recording-processing__next-what {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.recording-processing__next-step {
+    color: brand.$color-espresso;
+    font-weight: brand.$font-weight-semibold;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .recording-processing__activity span,
+    .recording-processing__line--waiting,
     .recording-processing__stage--current .recording-processing__marker {
         animation: none;
     }
 
-    .recording-processing__bar-fill {
+    .recording-processing__line-fill {
         transition: none;
     }
 
-    // Nothing slides: the whole bar, pale, breathes. A short bar standing still would look like a stuck 30 %.
-    .recording-processing__bar--starting .recording-processing__bar-fill {
+    // Nothing slides: the whole line, pale, breathes. A short piece standing still would look like a stuck 30 %.
+    .recording-processing__line--starting .recording-processing__line-fill {
         width: 100%;
         transform: none;
         animation: recording-processing-wait 1.2s ease-in-out infinite alternate;
