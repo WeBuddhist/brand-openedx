@@ -661,6 +661,29 @@ $recording-seek-handle: 10px;
     }
 }
 
+// Short answers side by side, each as wide as it needs.
+.recording-choice--inline {
+    .recording-choice__cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: brand.$spacing-2;
+
+        // Two by two on a phone, rather than as they happen to fit.
+        @media (max-width: 600px) {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .recording-choice__card {
+        gap: brand.$spacing-2;
+    }
+
+    .recording-choice__title {
+        font-size: 0.9375rem;
+    }
+}
+
 .recording-choice__icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -1923,24 +1946,16 @@ $step-line: 2px;
 
 
 // ----------------------------------------------------------------------------
-// Tag the voices (src/course-from-recording/tag-voices/TagVoicesScreen.tsx)
-// Follows the design's "Choose which parts to keep": a coloured timeline of the recording, then one row
-// per voice with its samples and its tag.
+// Tag the voices (src/course-from-recording/tag-voices/)
+// The recording like a score: a lane for each voice, over the same stretch of time, so it shows who takes turns and
+// who is only there at the start or the end. Colour says what happens to a voice, not which one it is.
 // ----------------------------------------------------------------------------
-
-// Each voice's colour: a light fill with a strong line and text (timeline blocks, swatches).
-$recording-voice-colours: (
-    0: brand.$color-saffron,
-    1: brand.$color-dharma-teal,
-    2: brand.$color-terracotta,
-    3: brand.$color-stone,
-);
 
 .recording-voices {
     @extend %recording-card;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: brand.$spacing-6;
 }
 
 .recording-voices__title {
@@ -1951,6 +1966,7 @@ $recording-voice-colours: (
 .recording-voices__intro {
     margin: 0;
     color: $rc-text-soft;
+    text-wrap: pretty;
 }
 
 // One shared player, driven by the sample buttons.
@@ -1958,245 +1974,104 @@ $recording-voice-colours: (
     display: none;
 }
 
-.recording-voices__timeline {
-    margin: 0;
-}
+// The voice on the left, where it speaks and who it is on the right; the times over the lanes line up with them.
+.recording-voices__axis,
+.recording-voices__voice {
+    display: grid;
+    gap: brand.$spacing-4 brand.$spacing-8;
 
-// One continuous bar, like an audio timeline, rounded only at the ends. Every part takes exactly its share
-// of the width (no gaps, no minimum width, no padding), so the times under the strip line up with it even
-// for a long recording with hundreds of parts; a thin white line drawn inside each part separates them.
-.recording-voices__strip {
-    display: flex;
-    height: 40px;
-    overflow: hidden;
-    border-radius: 8px;
-}
-
-.recording-voices__block {
-    display: flex;
-    flex-basis: 0;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 0.75rem;
-    font-weight: brand.$font-weight-medium;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: opacity brand.$interaction-transition, background-color brand.$interaction-transition;
-
-    // No one speaking: a light hatch, so it reads as a gap rather than a voice.
-    &--silence {
-        background: repeating-linear-gradient(
-            -45deg,
-            $rc-panel 0 5px,
-            $rc-line 5px 7px
-        );
-        // Darker than the usual muted grey: the stripes behind it are light and dark.
-        color: brand.$color-warm-gray;
-        font-weight: brand.$font-weight-body;
-    }
-
-    // Pale until the voice is tagged, then its colour deepens. The names stay at 4.5:1 contrast or more.
-    @each $index, $colour in $recording-voice-colours {
-        &--#{$index} {
-            background: color.mix($colour, brand.$color-white, 16%);
-            color: color.mix($colour, #000, 60%);
-        }
-
-        &--#{$index}.recording-voices__block--tagged {
-            background: color.mix($colour, brand.$color-white, 55%);
-            color: color.mix($colour, #000, 40%);
-        }
-    }
-
-    // While a voice's row is hovered or focused, the rest of the strip steps back.
-    &--dim {
-        opacity: 0.45;
-    }
-
-    & + & {
-        box-shadow: inset 2px 0 0 brand.$color-white;
-    }
-}
-
-.recording-voices__block-name {
-    padding: 0 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-// With the waveform: a taller strip with the sound centred in each part, and each part's name above
-// the strip, over the part's start. The strip lets the names out, so its ends are rounded per part.
-// Bars are lighter until the voice is tagged, then deepen; silence is a thin grey line.
-.recording-voices__strip--wave {
-    height: 64px;
-    margin-top: 22px;
-    overflow: visible;
-
-    .recording-voices__block {
-        position: relative;
-        align-items: stretch;
-        padding: 6px 0;
-        overflow: visible;
-
-        &:first-child {
-            border-radius: 8px 0 0 8px;
-        }
-
-        &:last-child {
-            border-radius: 0 8px 8px 0;
-        }
-
-        &--silence {
-            background: $rc-panel;
-        }
-    }
-
-    .recording-voices__block-name {
-        position: absolute;
-        bottom: calc(100% + 4px);
-        left: 0;
-        max-width: 100%;
-        padding: 0;
-        line-height: 16px;
-        white-space: nowrap;
-    }
-
-    @each $index, $colour in $recording-voice-colours {
-        .recording-voices__block--#{$index} {
-            background: color.mix($colour, brand.$color-white, 8%);
-            fill: color.mix($colour, brand.$color-white, 70%);
-        }
-
-        .recording-voices__block--#{$index}.recording-voices__block--tagged {
-            background: color.mix($colour, brand.$color-white, 22%);
-            fill: color.mix($colour, #000, 88%);
-        }
-
-        // Above the strip the names are on white: a darker shade of the voice, to stay readable.
-        .recording-voices__block--#{$index} .recording-voices__block-name {
-            color: color.mix($colour, #000, 55%);
-        }
-    }
-
-    .recording-voices__block--silence {
-        fill: $rc-line;
-
-        .recording-voices__block-name {
-            color: $rc-text-soft;
-        }
-    }
-}
-
-.recording-voices__wave {
-    display: block;
-    flex: 1;
-    width: 100%;
-    min-height: 0;
-
-    rect {
-        transition: fill brand.$interaction-transition;
+    @media (min-width: 769px) {
+        grid-template-columns: 13rem minmax(0, 1fr);
     }
 }
 
 .recording-voices__axis {
-    position: relative;
-    height: 22px;
-    margin-top: 2px;
+    align-items: end;
+    padding-bottom: brand.$spacing-2;
     color: $rc-text-soft;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+
+    @media (max-width: 768px) {
+        gap: brand.$spacing-2;
+    }
+}
+
+.recording-voices__file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recording-voices__marks {
+    position: relative;
+    height: 1.4em;
     font-variant-numeric: tabular-nums;
 }
 
-// A small tick above each time; the first and last align to the bar's ends.
-.recording-voices__tick {
+// Each time is centred on its place; the first and the last keep inside the lanes.
+.recording-voices__mark {
     position: absolute;
-    top: 0;
-    padding-top: 6px;
     transform: translateX(-50%);
     white-space: nowrap;
 
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 1px;
-        height: 4px;
-        background: $rc-line-strong;
-    }
-
     &:first-child {
         transform: none;
-
-        &::before { left: 0; }
     }
 
     &:last-child {
         transform: translateX(-100%);
-
-        &::before { left: auto; right: 0; }
     }
 }
 
 .recording-voices__list {
     margin: 0;
     padding: 0;
+    border-bottom: 1px solid $rc-line;
     list-style: none;
 }
 
-// Each voice on one line: listen (play button) | who it is so far | choose who it is.
 .recording-voices__voice {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) minmax(200px, 240px);
-    align-items: center;
-    column-gap: brand.$spacing-4;
-    row-gap: brand.$spacing-2;
-    padding: brand.$spacing-4 0;
+    padding: 20px 0;
     border-top: 1px solid $rc-line;
-
-    &:last-child {
-        border-bottom: 1px solid $rc-line;
-    }
-
-    @media (max-width: 640px) {
-        grid-template-columns: 44px minmax(0, 1fr);
-
-        .recording-voices__choice {
-            grid-column: 1 / -1;
-        }
-    }
 }
 
-// The play button carries the voice's timeline colour: it is what ties the row to the strip.
+.recording-voices__who {
+    display: flex;
+    align-items: flex-start;
+    gap: brand.$spacing-3;
+    min-width: 0;
+}
+
+// Play/pause, with a ring round it that fills as the sample plays (--recording-played, set by the page).
 .recording-voices__play {
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: brand.$minimum-touch-target;
+    height: brand.$minimum-touch-target;
     padding: 0;
     border: 0;
     border-radius: 50%;
+    background: $rc-tint;
+    color: $rc-accent;
     cursor: pointer;
-    transition: background-color brand.$interaction-transition, transform brand.$interaction-transition;
+    transition: background-color brand.$interaction-transition, transform 160ms brand.$ease-out;
 
-    .pgn__icon {
-        width: 24px;
-        height: 24px;
+    &::before {
+        content: "" !important; // the brand takes it off pressed buttons
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient($rc-accent var(--recording-played, 0%), transparent 0);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2.5px));
     }
 
-    @each $index, $colour in $recording-voice-colours {
-        &--#{$index} {
-            background: color.mix($colour, brand.$color-white, 18%);
-            color: color.mix($colour, #000, 70%);
-
-            &:hover,
-            &[aria-pressed="true"] {
-                background: color.mix($colour, brand.$color-white, 34%);
-            }
-        }
+    &:hover,
+    &--active {
+        background: $rc-tint-strong;
     }
 
     &:active {
@@ -2207,182 +2082,180 @@ $recording-voice-colours: (
         outline: brand.$focus-ring-width solid brand.$focus-ring-color;
         outline-offset: brand.$focus-ring-offset;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:active {
+            transform: none;
+        }
+    }
 }
 
 .recording-voices__info {
-    display: flex;
-    flex-direction: column;
     min-width: 0;
 }
 
 .recording-voices__name {
+    margin: 0;
     color: brand.$color-espresso;
+    font-family: $recording-font-ui;
+    font-size: 1rem;
     font-weight: brand.$font-weight-semibold;
+    line-height: 1.5;
 }
 
 .recording-voices__meta {
+    margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-variant-numeric: tabular-nums;
+    line-height: 1.5;
 }
 
-.recording-voices__another {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: $rc-accent;
-    font: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
-
-    &:hover {
-        color: brand.$color-espresso;
-    }
-}
-
-.recording-voices__choice {
-    min-width: 0;
-}
-
-// "Who is this?": a menu button that looks like a field, and a menu where each choice says what
-// happens to the voice. (A native select can't be styled: its list is drawn by the operating system.)
-.recording-voices__who {
-    width: 100%;
-}
-
-.recording-voices__who-toggle.btn {
+// The voice's samples, by number, joined like a switch: a press plays one, and the play button keeps to it.
+.recording-voices__samples {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid $rc-line-strong;
-    border-radius: 8px;
-    background: brand.$color-white;
-    box-shadow: none;
+    margin-top: brand.$spacing-2;
+}
+
+.recording-voices__samples-label {
+    margin-right: brand.$spacing-2;
     color: $rc-text-soft;
-    font-family: $recording-font-ui;
-    font-size: brand.$font-size-body;
-    font-weight: brand.$font-weight-body;
-    text-align: left;
-
-    // The caret.
-    &::after {
-        margin-left: brand.$spacing-2;
-        border-top-color: $rc-accent;
-        color: $rc-accent;
-    }
-
-    &:hover,
-    &:active,
-    &[aria-expanded="true"] {
-        border-color: brand.$color-saffron;
-        background: brand.$color-white;
-        color: $rc-text-soft;
-    }
-
-    // No ring when clicked with the mouse; the brand's focus ring (not the default blue) for keyboard users.
-    &:focus,
-    &:active:focus {
-        box-shadow: none;
-        outline: none;
-    }
-
-    &:focus-visible {
-        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
-        outline-offset: brand.$focus-ring-offset;
-    }
-
-    // Once chosen, the answer reads as an answer, not a placeholder.
-    &.recording-voices__who-toggle--chosen {
-        border-color: $rc-accent;
-        background: $rc-tint;
-        color: brand.$color-espresso;
-        font-weight: brand.$font-weight-medium;
-    }
-}
-
-.recording-voices__voice--invalid .recording-voices__who-toggle.btn {
-    border-color: brand.$color-danger;
-}
-
-.recording-voices__who-menu.dropdown-menu {
-    min-width: 100%;
-    margin-top: 4px;
-    padding: 6px;
-    border: 1px solid $rc-line;
-    border-radius: 10px;
-    background: brand.$color-white;
-    box-shadow: 0 12px 32px rgba(42, 38, 34, 0.12), 0 2px 6px rgba(42, 38, 34, 0.06);
-}
-
-.recording-voices__who-option.dropdown-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: brand.$spacing-3;
-    padding: 10px 12px;
-    border-radius: 6px;
-    color: brand.$color-espresso;
-    font-family: $recording-font-ui;
-    white-space: normal;
-
-    &:hover,
-    &:focus {
-        background: $rc-tint;
-        color: brand.$color-espresso;
-        outline: none;
-    }
-
-    &:focus-visible {
-        box-shadow: inset 0 0 0 brand.$focus-ring-width brand.$focus-ring-color;
-    }
-
-    // The chosen one: a tick, not Bootstrap's blue fill.
-    &.active,
-    &:active {
-        background: $rc-tint;
-        color: brand.$color-espresso;
-    }
-}
-
-.recording-voices__who-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.recording-voices__who-label {
-    font-weight: brand.$font-weight-medium;
-}
-
-.recording-voices__who-outcome {
-    color: $rc-text-soft;
-    font-size: 0.8125rem;
-}
-
-.recording-voices__who-check {
-    flex: 0 0 auto;
-    width: 20px;
-    height: 20px;
-    color: $rc-accent;
-}
-
-.recording-voices__error {
-    margin: 6px 0 0;
-    color: brand.$color-danger;
     font-size: brand.$font-size-caption;
 }
 
+.recording-voices__sample {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0;
+    border: 1px solid $rc-line-strong;
+    background: brand.$color-white;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+    font-variant-numeric: lining-nums tabular-nums;
+    cursor: pointer;
+    transition: background-color brand.$interaction-transition, color brand.$interaction-transition;
+
+    & + & {
+        margin-left: -1px;
+    }
+
+    &:nth-child(2) { // the first one, after the label
+        border-radius: brand.$border-radius-sm + 2 0 0 (brand.$border-radius-sm + 2);
+    }
+
+    &:last-child {
+        border-radius: 0 (brand.$border-radius-sm + 2) (brand.$border-radius-sm + 2) 0;
+    }
+
+    &:hover {
+        background: $rc-wash;
+        color: $rc-accent;
+    }
+
+    &--current {
+        z-index: 1; // its own border over its neighbours'
+        border-color: $rc-accent;
+        background: $rc-tint;
+        color: $rc-accent;
+        font-weight: brand.$font-weight-semibold;
+    }
+
+    &:focus-visible {
+        z-index: 2;
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+        width: brand.$minimum-touch-target;
+        height: brand.$minimum-touch-target;
+    }
+}
+
+.recording-voices__answer {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-3;
+    min-width: 0;
+}
+
+// Where the voice speaks: its sound on a thin line that runs through the whole recording.
+.recording-voices__lane {
+    position: relative;
+    height: 40px;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: $rc-line;
+    }
+
+    svg {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    path {
+        fill: none;
+        stroke: color.mix(brand.$color-dharma-teal, brand.$color-white, 48%);
+        stroke-width: 2.5px;
+        stroke-linecap: round;
+        transform-box: view-box;
+        transform-origin: center;
+        transition: transform 280ms brand.$ease-out, stroke 280ms ease;
+
+        @media (max-width: 768px) {
+            stroke-width: 1.5px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    // Tagged: what is written down stands out, what isn't sinks to a quiet line of dots.
+    &--written path {
+        stroke: $rc-accent;
+    }
+
+    &--left-out path {
+        stroke: $rc-line-strong;
+        transform: scaleY(0.1);
+    }
+}
+
+.recording-voices__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: brand.$spacing-2 0 0;
+    color: brand.$color-danger;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+.recording-voices__error-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
 .recording-voices__tip {
-    margin: 0;
-    padding: 14px 16px;
-    border: 1px solid color.mix(brand.$warning-text, brand.$warning-bg, 18%);
-    border-radius: 10px;
-    background: brand.$warning-bg;
-    color: brand.$warning-text;
+    margin: brand.$spacing-4 0 0;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
@@ -2390,24 +2263,18 @@ $recording-voice-colours: (
     margin: 0;
 }
 
-// Under a voice tagged as chanting, when the author uploaded prayer texts: what it will be matched to.
-.recording-voices__prayers-note {
-    margin: 6px 0 0;
-    color: $rc-accent;
-    font-size: brand.$font-size-caption;
-}
-
+// What is going to happen takes what room the button leaves; on a phone it goes over it.
 .recording-voices__footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 18px;
-    border-top: 1px solid $rc-line;
+    justify-content: flex-end;
+    gap: brand.$spacing-3 brand.$spacing-4;
 }
 
 .recording-voices__summary {
+    flex: 1 1 18rem;
+    margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
