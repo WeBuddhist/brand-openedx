@@ -649,6 +649,56 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     font-size: brand.$font-size-caption;
 }
 
+// The texts of the prayers chanted in the recording: a short list of files, then the button to add more.
+.recording-upload__prayers-list {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: brand.$spacing-3 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recording-upload__prayer {
+    display: flex;
+    align-items: center;
+    gap: brand.$spacing-2;
+    padding: brand.$spacing-2 brand.$spacing-3;
+    border: 1px solid $rc-line;
+    border-radius: brand.$border-radius-md;
+    background: $rc-panel;
+}
+
+.recording-upload__prayer-icon {
+    flex-shrink: 0;
+    color: $rc-accent;
+}
+
+.recording-upload__prayer-name {
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    color: brand.$color-espresso;
+    font-weight: brand.$font-weight-medium;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recording-upload__prayer-meta {
+    flex-shrink: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+}
+
+.recording-upload__prayers-add {
+    margin-top: brand.$spacing-3;
+}
+
+.recording-upload__prayers-rules {
+    display: block;
+    margin: brand.$spacing-2 0 0;
+}
+
 .recording-upload__grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -694,29 +744,70 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     margin-bottom: brand.$spacing-4;
 }
 
+// Like the progress screens' header: a square badge, then the title with the recording's name under it.
 .recording-failed__header {
     display: flex;
     align-items: center;
-    gap: brand.$spacing-2;
-    margin-bottom: brand.$spacing-3;
+    gap: brand.$spacing-4;
+    margin-bottom: brand.$spacing-4;
+}
+
+.recording-failed__badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: brand.$border-radius-md;
+    background: color.mix(brand.$color-danger, brand.$color-white, 10%);
 }
 
 .recording-failed__icon {
+    width: 24px;
+    height: 24px;
     color: brand.$color-danger;
+}
+
+.recording-failed__heading-text {
+    min-width: 0;
 }
 
 .recording-failed__heading {
     @extend %recording-screen-title;
 }
 
-.recording-failed__file,
+.recording-failed__file {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// What went wrong: the one thing to read, at a comfortable line length.
 .recording-failed__reason {
-    margin-bottom: brand.$spacing-2;
+    max-width: 60ch;
+    margin: 0 0 brand.$spacing-6;
     color: brand.$color-espresso;
+    font-size: brand.$font-size-body;
+    line-height: 1.6;
+}
+
+// What to do: the hint on the left, the buttons on the right (stacked on narrow screens).
+.recording-failed__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    padding-top: brand.$spacing-4;
+    border-top: 1px solid $rc-line;
 }
 
 .recording-failed__help {
-    margin-bottom: brand.$spacing-4;
+    margin: 0;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
@@ -726,6 +817,7 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: brand.$spacing-2;
+    margin-left: auto;
 }
 
 
@@ -1751,6 +1843,13 @@ $recording-voice-colours: (
     margin: 0;
 }
 
+// Under a voice tagged as chanting, when the author uploaded prayer texts: what it will be matched to.
+.recording-voices__prayers-note {
+    margin: 6px 0 0;
+    color: $rc-accent;
+    font-size: brand.$font-size-caption;
+}
+
 .recording-voices__footer {
     display: flex;
     flex-wrap: wrap;
@@ -2057,6 +2156,17 @@ $recording-voice-colours: (
     font-size: brand.$font-size-caption;
 }
 
+// How the chanting matched the author's prayer texts, under the toolbar.
+.recording-transcript__chanting-summary {
+    margin: brand.$spacing-3 0 0;
+    padding: brand.$spacing-2 brand.$spacing-3;
+    border-left: 3px solid brand.$color-saffron;
+    border-radius: brand.$border-radius-md;
+    background: $rc-panel;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption;
+}
+
 .recording-transcript__filter {
     margin: 0;
     font-size: brand.$font-size-caption;
@@ -2173,6 +2283,36 @@ $recording-voice-colours: (
     &--corrected {
         color: $rc-text-soft;
     }
+}
+
+// Chanting matched to one of the author's prayer texts: which prayer above, the prayer as written, and what
+// speech-to-text heard on request, smaller and softer.
+.recording-transcript__prayer-label {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+// A prayer as written keeps its verse lines.
+.recording-transcript__text--prayer {
+    white-space: pre-line;
+}
+
+.recording-transcript__prayer-toggle.btn-link {
+    padding: 0;
+    color: $rc-accent;
+    font-size: brand.$font-size-caption;
+}
+
+.recording-transcript__prayer-heard {
+    margin: brand.$spacing-1 0 0;
+    padding-left: brand.$spacing-3;
+    border-left: 2px solid $rc-line;
+    color: $rc-text-soft;
+    font-size: 1rem;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .recording-transcript__undo.btn-link {
@@ -2937,6 +3077,12 @@ $shape-seek-handle: 10px;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     line-height: brand.$line-height-caption;
+}
+
+// The prayers the course shows with a subsection's chanting.
+.recording-shape__prayers-note {
+    margin-top: brand.$spacing-2;
+    color: brand.$color-espresso;
 }
 
 .recording-shape__unit-empty {
@@ -3705,6 +3851,17 @@ $shape-seek-handle: 10px;
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-style: italic;
+}
+
+// Chanting matched to a prayer text: "Chanting · Heart Sutra" in small grey, then the prayer as written, its verse
+// lines kept.
+.recording-shape__transcript-prayer {
+    display: flex;
+    flex-direction: column;
+}
+
+.recording-shape__transcript-prayer-text {
+    white-space: pre-line;
 }
 
 // A line's time: plain, not a pill. A small teal ▶ and the time in grey; teal when pointed at or
