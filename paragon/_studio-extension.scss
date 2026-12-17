@@ -48,6 +48,7 @@ $recording-font-display: brand.$font-family-jomolhari, brand.$font-family-brand-
 $rc-accent: brand.$color-dharma-teal;
 $rc-accent-hover: brand.$secondary-hover;
 $rc-tint: brand.$info-bg;
+$rc-wash: color.mix(brand.$info-bg, brand.$color-white, 45%);
 $rc-tint-strong: color.mix(brand.$color-dharma-teal, brand.$color-white, 18%);
 $rc-text-soft: brand.$color-warm-gray;
 $rc-line-strong: color.mix(brand.$color-warm-gray, brand.$color-white, 40%);
@@ -93,7 +94,7 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     transition: border-color brand.$interaction-transition, box-shadow brand.$interaction-transition;
 
     &::placeholder {
-        color: brand.$text-color-empty;
+        color: brand.$text-color-muted; // the paler stone is too faint to read on white (3.2:1)
     }
 
     &:hover {
@@ -149,6 +150,71 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
         border-color: $rc-accent;
         background: $rc-accent;
         color: brand.$color-white;
+    }
+}
+
+// The position bar of a player: a thin grey line, teal as far as it has played (--recording-played, set by the
+// page), with a small dot to drag, hidden until the screen shows it (while it plays, or when it is pointed at).
+// The bar is taller than the line, so it is easy to grab. A mixin, not a placeholder, for the same reason as above.
+$recording-seek-line: 3px;
+$recording-seek-handle: 10px;
+
+@mixin recording-seek {
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        border-radius: brand.$border-radius-sm;
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: 2px;
+    }
+
+    &::-webkit-slider-runnable-track {
+        height: $recording-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: linear-gradient(to right, $rc-accent var(--recording-played, 0%), $rc-line var(--recording-played, 0%));
+    }
+
+    &::-webkit-slider-thumb {
+        width: $recording-seek-handle;
+        height: $recording-seek-handle;
+        margin-top: calc((#{$recording-seek-line} - #{$recording-seek-handle}) / 2); // centred on the line
+        border: 0;
+        border-radius: brand.$border-radius-full;
+        background: $rc-accent;
+        transform: scale(0);
+        transition: transform brand.$interaction-transition;
+        appearance: none;
+    }
+
+    &::-moz-range-track {
+        height: $recording-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: $rc-line;
+    }
+
+    &::-moz-range-progress {
+        height: $recording-seek-line;
+        border-radius: brand.$border-radius-full;
+        background: $rc-accent;
+    }
+
+    &::-moz-range-thumb {
+        width: $recording-seek-handle;
+        height: $recording-seek-handle;
+        border: 0;
+        border-radius: brand.$border-radius-full;
+        background: $rc-accent;
+        transform: scale(0);
+        transition: transform brand.$interaction-transition;
     }
 }
 
@@ -501,27 +567,18 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 
 
 // ----------------------------------------------------------------------------
-// Step 1: upload (src/course-from-recording/upload/UploadScreen.tsx)
+// A question answered with cards (src/course-from-recording/ChoiceCards.tsx): who speaks, and what to do with
+// the recording when starting over. The whole card is the radio button's label.
 // ----------------------------------------------------------------------------
 
-.recording-upload {
-    @extend %recording-card;
+.recording-choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
-.recording-upload__alert {
-    margin-bottom: brand.$spacing-4;
-}
-
-.recording-upload__section + .recording-upload__section {
-    margin-top: brand.$spacing-6;
-}
-
-.recording-upload__section--footer {
-    padding-top: brand.$spacing-4;
-    border-top: 1px solid $rc-line;
-}
-
-.recording-upload__heading {
+.recording-choice__legend {
     margin-bottom: brand.$spacing-3;
     color: brand.$color-espresso;
     font-size: brand.$font-size-h4;
@@ -529,45 +586,291 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     line-height: brand.$line-height-h4;
 }
 
-.recording-upload__drop {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: brand.$spacing-1;
-    padding: brand.$spacing-8 brand.$spacing-4;
-    border: 1px dashed $rc-line-strong;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition;
+.recording-choice__cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: brand.$spacing-3;
 
-    &:hover,
-    &--active {
-        border-color: brand.$color-saffron;
-        background: $rc-tint;
+    @media (max-width: 600px) {
+        grid-template-columns: 1fr;
     }
+}
 
-    &:focus-visible {
-        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
-        outline-offset: brand.$focus-ring-offset;
+.recording-choice__card {
+    display: flex;
+    align-items: flex-start;
+    gap: brand.$spacing-3;
+    margin: 0;
+    padding: brand.$spacing-4;
+    border: 1px solid $rc-line-strong;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-white;
+    cursor: pointer;
+    transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition,
+        box-shadow brand.$interaction-transition;
+
+    &:hover {
+        border-color: brand.$color-saffron;
     }
 
     &--invalid {
         border-color: brand.$color-danger;
     }
+
+    // Just an answer, without an icon or a word of explanation: as tall as a text box.
+    &:not(:has(.recording-choice__help)) {
+        align-items: center;
+        min-height: brand.$minimum-touch-target;
+        padding: brand.$spacing-2 brand.$spacing-3;
+
+        .recording-choice__title {
+            font-weight: brand.$font-weight-medium;
+        }
+    }
+
+    &--selected {
+        border-color: brand.$color-saffron;
+        background: $rc-tint;
+        box-shadow: inset 0 0 0 1px brand.$color-saffron;
+    }
+
+    .recording-choice:disabled & {
+        cursor: default;
+        opacity: 0.6;
+    }
 }
 
-.recording-upload__drop-icon {
-    width: 32px;
-    height: 32px;
+.recording-choice__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: brand.$border-radius-md;
+    background: $rc-tint;
     color: $rc-accent;
+
+    .recording-choice__card--selected & {
+        background: brand.$color-white;
+    }
+}
+
+.recording-choice__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.recording-choice__title {
+    color: brand.$color-espresso;
+    font-size: 1rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+}
+
+.recording-choice__help,
+.recording-choice__note {
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    line-height: 1.4;
+}
+
+.recording-choice__note {
+    margin: 6px 0 0;
+}
+
+
+// ----------------------------------------------------------------------------
+// Step 1: upload (src/course-from-recording/upload/)
+// One thing at a time: first only the recording, in one large area; once it is there, the questions about it, a row
+// for each subject with its name on the left and the answers on the right.
+// ----------------------------------------------------------------------------
+
+.recording-upload {
+    @extend %recording-card;
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-6;
+
+    .form-control {
+        @extend %recording-field;
+        height: auto;
+
+        &.is-invalid {
+            border-color: brand.$color-danger;
+        }
+    }
+
+    // The rows space the fields; Paragon's own margins would add to that.
+    .pgn__form-group {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .pgn__form-group > .pgn__form-label,
+    .recording-upload__label {
+        display: block;
+        margin-top: 0;
+        margin-bottom: 6px;
+        color: brand.$color-espresso;
+        font-size: brand.$font-size-caption + 1;
+        font-weight: brand.$font-weight-semibold;
+        line-height: 1.4;
+    }
+
+    .pgn__form-control-decorator-group {
+        margin-inline-end: 0;
+    }
+
+    .pgn__form-text-default {
+        margin-top: 6px;
+        color: $rc-text-soft;
+        font-size: brand.$font-size-caption;
+    }
+
+    .pgn__form-text-invalid {
+        margin-top: 6px;
+        color: brand.$color-danger;
+        font-size: brand.$font-size-caption;
+        font-weight: brand.$font-weight-medium;
+    }
+}
+
+.recording-upload__title {
+    @extend %recording-screen-title;
+    margin-bottom: 6px;
+}
+
+.recording-upload__lead {
+    margin: 0;
+    color: $rc-text-soft;
+}
+
+// What Studio answered; it takes the focus, so it is read out and in view.
+.recording-upload__problem:focus,
+.recording-upload__error:focus {
+    outline: none;
+}
+
+.recording-upload__problem-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: brand.$spacing-3;
+}
+
+// After starting over: the details from last time are filled in.
+.recording-upload__again {
+    margin: 0;
+    padding: brand.$spacing-3 brand.$spacing-4;
+    border-radius: brand.$border-radius-md;
+    background: $rc-tint;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption;
+}
+
+// Where the recording goes. Empty: a sound line at rest, which rises to meet a recording dragged over it.
+.recording-upload__slot {
+    position: relative; // keeps the hidden file input here, so focusing it doesn't scroll the page away
+}
+
+.recording-upload__drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: brand.$spacing-6 brand.$spacing-4;
+    border: 1.5px dashed $rc-line-strong;
+    border-radius: brand.$border-radius-lg;
+    background: $rc-wash;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition;
+
+    &:hover {
+        border-color: $rc-accent;
+    }
+
+    &--invalid {
+        border-color: brand.$color-danger;
+    }
+
+    .recording-upload__slot--alone & {
+        min-height: 22rem;
+    }
+
+    .recording-upload__slot--dragging & {
+        border-color: $rc-accent;
+        background: $rc-tint;
+    }
+
+    .recording-upload__file-input:focus-visible + & {
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: brand.$focus-ring-offset;
+    }
+}
+
+.recording-upload__sound {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    max-width: 100%;
+    height: 44px;
+    margin-bottom: brand.$spacing-4;
+    overflow: hidden;
+
+    .recording-upload__slot--alone & {
+        gap: 4px;
+        height: 88px;
+        margin-bottom: brand.$spacing-6;
+    }
+
+    span {
+        flex: none;
+        width: 4px;
+        height: calc(var(--recording-level) * 100%);
+        border-radius: 2px;
+        background: color.mix(brand.$color-dharma-teal, brand.$color-white, 34%);
+        transform: scaleY(0.6);
+        transition: transform 0.3s ease-out, background-color 0.3s ease-out;
+    }
+
+    .recording-upload__slot--dragging & span {
+        background: $rc-accent;
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        span {
+            transition: none;
+        }
+    }
 }
 
 .recording-upload__drop-prompt {
     color: brand.$color-espresso;
     font-size: brand.$font-size-body;
-    font-weight: brand.$font-weight-medium;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+
+    // Nothing can be dropped on a touch screen: there, just the button.
+    @media (hover: none) {
+        display: none;
+    }
+}
+
+.recording-upload__browse.btn {
+    margin: brand.$spacing-4 0 brand.$spacing-3;
+
+    &.btn-outline-primary {
+        background: brand.$color-white !important; // the outlined button is see-through, and this one is on blue
+    }
 }
 
 .recording-upload__drop-rules {
@@ -575,44 +878,59 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     font-size: brand.$font-size-caption;
 }
 
+// The recording, chosen: play/pause, its name and size, and the bar to move through it.
 .recording-upload__file {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: brand.$spacing-3;
-    padding: brand.$spacing-3 brand.$spacing-4;
-    border: 1px solid $rc-line;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    padding: brand.$spacing-6;
+    border: 1px solid $rc-tint-strong;
+    border-radius: brand.$border-radius-lg;
+    background: $rc-wash;
+
+    .recording-upload__slot--dragging & {
+        border-color: $rc-accent;
+        background: $rc-tint;
+    }
+
+    @media (max-width: 600px) {
+        padding: brand.$spacing-4;
+    }
 }
 
-// A recording kept when starting over: not uploaded again.
-.recording-upload__file--kept .recording-upload__replace.btn-link {
-    flex-shrink: 0;
-    margin-left: auto;
-    padding: 0;
-    color: $rc-accent;
-    font-size: brand.$font-size-caption;
-}
-
-// After starting over: the details from last time are filled in.
-.recording-upload__again {
-    margin-bottom: brand.$spacing-4;
-    padding: brand.$spacing-3 brand.$spacing-4;
-    border-left: 3px solid brand.$color-saffron;
-    border-radius: brand.$border-radius-md;
-    background: $rc-panel;
-    color: brand.$color-espresso;
-    font-size: brand.$font-size-caption;
-}
-
+.recording-upload__play,
 .recording-upload__file-icon {
-    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: brand.$border-radius-full;
+    background: $rc-tint;
     color: $rc-accent;
+}
+
+.recording-upload__play {
+    padding: 0;
+    border: 0;
+    background: $rc-accent;
+    color: brand.$color-white;
+    cursor: pointer;
+    transition: background-color brand.$interaction-transition;
+
+    &:hover {
+        background: $rc-accent-hover;
+    }
+
+    &:focus-visible {
+        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
+        outline-offset: brand.$focus-ring-offset;
+    }
 }
 
 .recording-upload__file-text {
     display: flex;
-    flex: 1;
     flex-direction: column;
     min-width: 0;
 }
@@ -620,7 +938,9 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 .recording-upload__file-name {
     overflow: hidden;
     color: brand.$color-espresso;
-    font-weight: brand.$font-weight-medium;
+    font-size: brand.$font-size-body;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -628,33 +948,173 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
 .recording-upload__file-size,
 .recording-upload__optional,
 .recording-upload__help,
-.recording-upload__note,
-.recording-upload__progress-hint {
+.recording-upload__note {
     color: $rc-text-soft;
     font-size: brand.$font-size-caption;
     font-weight: brand.$font-weight-body;
 }
 
-.recording-upload__help {
-    margin: brand.$spacing-2 0 0;
+.recording-upload__listen {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: brand.$spacing-4;
 }
 
-.recording-upload__note {
-    margin: brand.$spacing-2 0 brand.$spacing-4;
+.recording-upload__seek {
+    @include recording-seek;
+    flex: 1;
+    min-width: 0;
+    height: 1.5rem;
+
+    &::-webkit-slider-thumb {
+        transform: scale(1);
+    }
+
+    &::-moz-range-thumb {
+        transform: scale(1);
+    }
 }
 
-.recording-upload__error {
-    margin: brand.$spacing-2 0 0;
-    color: brand.$color-danger;
+.recording-upload__time {
+    flex: none;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
+}
+
+.recording-upload__file-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: $rc-text-soft;
     font-size: brand.$font-size-caption;
 }
 
-// The texts of the prayers chanted in the recording: a short list of files, then the button to add more.
+// A long name on a phone: the button under it, not squeezing it.
+@media (max-width: 600px) {
+    .recording-upload__replace.btn {
+        grid-column: 2 / -1;
+        justify-self: start;
+        text-align: left;
+    }
+}
+
+// Asked before the uploaded recording is deleted, in its own box.
+.recording-upload__discard {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: brand.$spacing-2;
+    padding-top: brand.$spacing-4;
+    border-top: 1px solid $rc-tint-strong;
+    color: brand.$color-espresso;
+    font-size: brand.$font-size-caption;
+
+    > span {
+        flex: 1 1 18rem;
+    }
+}
+
+.recording-upload__discard-yes.btn {
+    @extend %recording-danger-button;
+}
+
+// The questions come in once there is a recording.
+.recording-upload__questions {
+    animation: recording-upload-reveal 0.28s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes recording-upload-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+.recording-upload__row {
+    display: grid;
+    gap: brand.$spacing-3 brand.$spacing-8;
+    padding: brand.$spacing-6 0;
+    border-bottom: 1px solid $rc-line;
+
+    &:first-child {
+        padding-top: brand.$spacing-2;
+    }
+
+    @media (min-width: 769px) {
+        grid-template-columns: 13rem minmax(0, 1fr);
+    }
+}
+
+.recording-upload__heading {
+    margin: 0;
+    color: brand.$color-espresso;
+    font-family: $recording-font-ui;
+    font-size: 1rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.5;
+}
+
+.recording-upload__help {
+    margin: brand.$spacing-1 0 0;
+    line-height: 1.5;
+    text-wrap: pretty; // no word left alone on its last line
+}
+
+.recording-upload__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+// Short fields on one line, each as wide as what goes in it.
+.recording-upload__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    gap: brand.$spacing-4;
+
+    > :first-child {
+        grid-column: 1 / -1;
+    }
+
+    @media (min-width: 769px) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) 6rem;
+
+        > :first-child {
+            grid-column: auto;
+        }
+    }
+}
+
+.recording-upload__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: brand.$spacing-2 0 0;
+    color: brand.$color-danger;
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-medium;
+}
+
+.recording-upload__error-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
+// The texts of the prayers chanted in the recording: a short list of files, then a row to add or drop more.
 .recording-upload__prayers-list {
     display: flex;
     flex-direction: column;
     gap: brand.$spacing-2;
-    margin: brand.$spacing-3 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
@@ -663,10 +1123,11 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     display: flex;
     align-items: center;
     gap: brand.$spacing-2;
-    padding: brand.$spacing-2 brand.$spacing-3;
+    min-height: brand.$minimum-touch-target;
+    padding: brand.$spacing-1 brand.$spacing-1 brand.$spacing-1 brand.$spacing-3;
     border: 1px solid $rc-line;
     border-radius: brand.$border-radius-md;
-    background: $rc-panel;
+    background: brand.$color-white;
 }
 
 .recording-upload__prayer-icon {
@@ -690,45 +1151,56 @@ $rc-panel: color.mix(brand.$color-warm-gray, brand.$color-white, 5%);
     font-size: brand.$font-size-caption;
 }
 
-.recording-upload__prayers-add {
-    margin-top: brand.$spacing-3;
-}
+.recording-upload__prayers-drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-2 brand.$spacing-4;
+    border-radius: brand.$border-radius-md;
+    transition: background-color brand.$interaction-transition, box-shadow brand.$interaction-transition;
 
-.recording-upload__prayers-rules {
-    display: block;
-    margin: brand.$spacing-2 0 0;
-}
-
-.recording-upload__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    column-gap: brand.$spacing-4;
-
-    @media (min-width: 769px) {
-        grid-template-columns: 1fr 1fr;
+    &--active {
+        background: $rc-tint;
+        box-shadow: 0 0 0 brand.$spacing-2 $rc-tint;
     }
 }
 
+// The note takes what room the buttons leave; on a phone it goes over them.
 .recording-upload__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    gap: brand.$spacing-2;
+    gap: brand.$spacing-3 brand.$spacing-2;
 }
 
-.recording-upload__progress {
+.recording-upload__note {
+    flex: 1 1 18rem;
+    margin: 0;
+}
+
+// While it uploads: how much is sent and how long the rest takes, under the bar; then the hint, and Cancel.
+.recording-upload__sent {
     display: flex;
-    flex-direction: column;
-    gap: brand.$spacing-2;
-
-    .progress-bar {
-        background-color: brand.$color-saffron;
-    }
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: brand.$spacing-1 brand.$spacing-4;
+    min-height: 1.5rem; // the same height while there is nothing to say
+    margin: brand.$spacing-2 0 brand.$spacing-6;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    font-variant-numeric: tabular-nums;
 }
 
-.recording-upload__progress-label {
-    color: brand.$color-espresso;
-    font-weight: brand.$font-weight-medium;
+.recording-upload__sending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-3;
+
+    .recording-processing__note {
+        flex: 1 1 18rem;
+    }
 }
 
 
@@ -1967,117 +2439,6 @@ $recording-voice-colours: (
     color: brand.$color-saffron;
 }
 
-.recording-start-over__choice {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.recording-start-over__choice-label {
-    margin-bottom: brand.$spacing-3;
-    color: brand.$color-espresso;
-    font-size: 1rem;
-    font-weight: brand.$font-weight-semibold;
-}
-
-.recording-start-over__cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: brand.$spacing-3;
-
-    @media (max-width: 600px) {
-        grid-template-columns: 1fr;
-    }
-}
-
-// One choice: the whole card is the radio button's label.
-.recording-start-over__card {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: brand.$spacing-3;
-    margin: 0;
-    padding: brand.$spacing-4;
-    border: 1px solid $rc-line;
-    border-radius: brand.$border-radius-md;
-    background: brand.$color-white;
-    cursor: pointer;
-    transition: border-color brand.$interaction-transition, background-color brand.$interaction-transition,
-        box-shadow brand.$interaction-transition;
-
-    &:hover {
-        border-color: brand.$color-saffron;
-    }
-
-    // Keyboard focus shows on the card (the radio button itself is hidden).
-    &:has(.recording-start-over__card-input:focus-visible) {
-        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
-        outline-offset: brand.$focus-ring-offset;
-    }
-
-    &--selected {
-        border-color: brand.$color-saffron;
-        background: $rc-tint;
-        box-shadow: inset 0 0 0 1px brand.$color-saffron;
-    }
-
-    .recording-start-over__choice:disabled & {
-        cursor: default;
-        opacity: 0.6;
-    }
-}
-
-.recording-start-over__card-icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: brand.$border-radius-md;
-    background: $rc-tint;
-    color: $rc-accent;
-
-    .recording-start-over__card--selected & {
-        background: brand.$color-white;
-        color: $rc-accent;
-    }
-}
-
-.recording-start-over__card-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.recording-start-over__card-title {
-    color: brand.$color-espresso;
-    font-weight: brand.$font-weight-semibold;
-}
-
-.recording-start-over__card-help {
-    color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-    line-height: 1.4;
-}
-
-// A tick on the chosen card.
-.recording-start-over__card-check {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    color: brand.$color-saffron;
-    opacity: 0;
-    transition: opacity brand.$interaction-transition;
-
-    .recording-start-over__card--selected & {
-        opacity: 1;
-    }
-}
-
 .recording-start-over__alert {
     margin: 0;
 }
@@ -2814,67 +3175,10 @@ $tree-tag-middle: brand.$spacing-3 + 8px; // a subsection's padding, then half i
 // The position bar: a thin grey line, teal as far as it has played (--recording-played, set by the page),
 // with a small dot to drag that shows only while the recording plays, or when its row is pointed at or tabbed to.
 // The bar is taller than the line, so it is easy to grab.
-$shape-seek-line: 3px;
-$shape-seek-handle: 10px;
-
 .recording-shape__seek {
     grid-area: seek;
-    width: 100%;
-    height: 1.25rem;
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-    appearance: none;
 
-    &:focus {
-        outline: none;
-    }
-
-    &:focus-visible {
-        border-radius: brand.$border-radius-sm;
-        outline: brand.$focus-ring-width solid brand.$focus-ring-color;
-        outline-offset: 2px;
-    }
-
-    &::-webkit-slider-runnable-track {
-        height: $shape-seek-line;
-        border-radius: brand.$border-radius-full;
-        background: linear-gradient(to right, $rc-accent var(--recording-played, 0%), $rc-line var(--recording-played, 0%));
-    }
-
-    &::-webkit-slider-thumb {
-        width: $shape-seek-handle;
-        height: $shape-seek-handle;
-        margin-top: calc((#{$shape-seek-line} - #{$shape-seek-handle}) / 2); // centred on the line
-        border: 0;
-        border-radius: brand.$border-radius-full;
-        background: $rc-accent;
-        transform: scale(0);
-        transition: transform brand.$interaction-transition;
-        appearance: none;
-    }
-
-    &::-moz-range-track {
-        height: $shape-seek-line;
-        border-radius: brand.$border-radius-full;
-        background: $rc-line;
-    }
-
-    &::-moz-range-progress {
-        height: $shape-seek-line;
-        border-radius: brand.$border-radius-full;
-        background: $rc-accent;
-    }
-
-    &::-moz-range-thumb {
-        width: $shape-seek-handle;
-        height: $shape-seek-handle;
-        border: 0;
-        border-radius: brand.$border-radius-full;
-        background: $rc-accent;
-        transform: scale(0);
-        transition: transform brand.$interaction-transition;
-    }
+    @include recording-seek;
 }
 
 .recording-shape__track--active .recording-shape__seek,
