@@ -1766,6 +1766,33 @@ $step-line: 2px;
     color: $rc-text-soft;
 }
 
+// That the page can be closed. It is the one thing to know while waiting, so it stands out: the point of it in bold, and
+// in the brand's saffron, as nothing else on these pages is warm (a blue box would be lost beside the recording's).
+.recording-processing__notice {
+    display: flex;
+    gap: brand.$spacing-3;
+    margin: brand.$spacing-4 0 0;
+    padding: brand.$spacing-3 brand.$spacing-4;
+    border: 1px solid color.mix(brand.$color-saffron, brand.$color-white, 40%);
+    border-radius: brand.$border-radius-md;
+    background: brand.$warning-bg;
+    color: brand.$color-espresso;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+
+    strong {
+        font-weight: brand.$font-weight-semibold;
+    }
+}
+
+.recording-processing__notice-icon {
+    flex: none;
+    width: 1.5rem; // as high as the first line
+    height: 1.5rem;
+    color: brand.$accent-active;
+}
+
 // In the recording's card (.recording-upload__file), under its name; or by itself, where there is no sound to it.
 .recording-processing__progress {
     grid-column: 1 / -1;
