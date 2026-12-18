@@ -6,7 +6,8 @@
 //   4. Advanced settings values
 //   5. Studio header
 //   6. Empty course outline ("Create with a tool" menu)
-//   7. Course outline card titles (section, subsection, unit)
+//   7. Course outline card titles (section, subsection, unit) and the unit
+//      page's authored names
 @use "./variables" as brand;
 
 
@@ -1612,6 +1613,28 @@
     input[type="text"],
     textarea,
     [contenteditable="true"] {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+    }
+
+    // Placeholders are interface text, so Noto Serif Tibetan.
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+        font-family: brand.$font-family-brand-ui;
+    }
+
+    // Unit page: the unit's name (a heading, so the display face for Latin)
+    // and the sidebar title, which shows the same name.
+    [data-testid="unit-header-title"],
+    .course-unit-sidebar-header-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display;
+    }
+
+    // Unit page: section and subsection names in the breadcrumbs and their
+    // menus, and unit names in the unit tabs' menu. All sit in buttons, so
+    // the UI face for Latin.
+    .sub-header-breadcrumbs .text-gray-700,
+    .sub-header-breadcrumbs .dropdown-item,
+    .sequence-navigation-dropdown .unit-title {
         font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
     }
 
