@@ -1622,7 +1622,6 @@
         .sub-header-title-subtitle {
             display: block;
             margin-bottom: brand.$spacing-1;
-            letter-spacing: 0;
             line-height: 1.6;
         }
     }
@@ -1631,7 +1630,6 @@
     // instead of SubHeader's .sub-header-title.
     header > span.small:has(+ h2) {
         display: block;
-        letter-spacing: 0;
         line-height: 1.6;
     }
 

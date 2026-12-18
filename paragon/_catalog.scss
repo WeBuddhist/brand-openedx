@@ -119,7 +119,7 @@
     font-family: brand.$font-family-brand-ui;
     font-size: brand.$font-size-h4;
     font-weight: brand.$font-weight-label;
-    letter-spacing: 0;
+    letter-spacing: 0.19em;
     text-transform: uppercase;
     color: brand.$text-color-muted;
     margin-bottom: brand.$spacing-8;
@@ -401,7 +401,7 @@
     margin-bottom: 28px;
     font-size: brand.$font-size-label;
     font-weight: 600;
-    letter-spacing: 0;
+    letter-spacing: 3px;
     line-height: 1.6;
     text-transform: uppercase;
     color: brand.$color-deep-saffron;
@@ -986,7 +986,7 @@
     margin-bottom: 24px;
     font-size: brand.$font-size-label;
     font-weight: 600;
-    letter-spacing: 0;
+    letter-spacing: 3px;
     line-height: 1.6;
     text-transform: uppercase;
     color: brand.$color-deep-saffron;
@@ -1292,7 +1292,7 @@ $filter-panel-sticky-top: 88px;
     padding: 13px 0 11px;
     font-family: brand.$font-family-brand-ui;
     font-size: brand.$font-size-label;
-    letter-spacing: 0;
+    letter-spacing: 1.6px;
     font-weight: 700;
     color: brand.$color-clay;
     text-transform: uppercase;
