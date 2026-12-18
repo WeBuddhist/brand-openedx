@@ -1267,7 +1267,9 @@ body .pgn__checkpoint {
     .unit-title-container h3 {
         margin-bottom: 0;
         color: brand.$text-color;
-        font-size: 30px;
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display;
+        // Stays above the largest heading inside the unit (28px, the theme's courseware.css).
+        font-size: 34px;
         font-weight: brand.$font-weight-body;
         line-height: 1.5;
     }
@@ -2834,7 +2836,7 @@ body .pgn__checkpoint {
         }
 
         .unit-title-container h3 {
-            font-size: 25px;
+            font-size: 30px;
         }
 
         .dates-timeline {
