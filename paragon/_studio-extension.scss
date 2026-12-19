@@ -684,6 +684,34 @@ $recording-seek-handle: 10px;
     }
 }
 
+// The same short answers in less room, for a line of their own: lower, closer, a smaller dot.
+.recording-choice--inline.recording-choice--compact {
+    .recording-choice__cards {
+        gap: 6px;
+    }
+
+    .recording-choice__card:not(:has(.recording-choice__help)) {
+        gap: 6px;
+        min-height: 2.25rem;
+        padding: 0 brand.$spacing-2;
+
+        @media (pointer: coarse) {
+            min-height: brand.$minimum-touch-target;
+        }
+    }
+
+    .recording-choice__title {
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .recording-choice__card .recording-radio {
+        width: 16px;
+        min-width: 16px;
+        height: 16px;
+    }
+}
+
 .recording-choice__icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -2223,11 +2251,78 @@ $step-line: 2px;
     }
 }
 
+// Under a voice's samples: tag each sample on its own, or go back to one answer for the voice.
+.recording-voices__each-toggle.btn-link {
+    min-height: 2rem;
+    margin-top: brand.$spacing-1;
+    padding: 0;
+    font-size: brand.$font-size-caption;
+    text-align: left;
+
+    @media (pointer: coarse) {
+        min-height: brand.$minimum-touch-target;
+    }
+}
+
 .recording-voices__answer {
     display: flex;
     flex-direction: column;
     gap: brand.$spacing-3;
     min-width: 0;
+}
+
+// A voice whose samples don't all sound alike: a line for each sample, ▶ to hear it, then its answers.
+.recording-voices__each {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+}
+
+.recording-voices__each-help {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    text-wrap: pretty;
+}
+
+.recording-voices__each-list {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// The answers wrap under the sample's name rather than shrink; on a phone they go under it, two by two.
+.recording-voices__each-sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-2 brand.$spacing-3;
+
+    > .recording-choice {
+        flex: 1 1 24rem;
+        min-width: 0;
+    }
+}
+
+// The sample's name with ▶, like the times on the transcript: filled while it is heard.
+// As wide for every sample, so their answers line up from one sample to the next.
+.recording-voices__each-play {
+    @extend %recording-play-pill;
+    flex: none;
+    min-width: 5.75rem;
+    min-height: 2rem;
+    font-weight: brand.$font-weight-medium;
+
+    &--active {
+        @include recording-play-pill-active;
+    }
+
+    @media (pointer: coarse) {
+        min-height: brand.$minimum-touch-target;
+    }
 }
 
 // Where the voice speaks: its sound on a thin line that runs through the whole recording.
