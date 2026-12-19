@@ -2033,12 +2033,60 @@ $step-line: 2px;
 
 .recording-voices__title {
     @extend %recording-screen-title;
-    margin-bottom: 6px;
 }
 
-.recording-voices__intro {
-    margin: 0;
+// Under the title, what to do in a few words each: side by side when there is room, one under the other on a
+// phone. Each step's icon sits in the play button's tint, its name over a softer note.
+.recording-voices__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: brand.$spacing-3 brand.$spacing-6;
+    margin: brand.$spacing-4 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recording-voices__step {
+    display: flex;
+    align-items: flex-start;
+    gap: brand.$spacing-3;
+}
+
+.recording-voices__step-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: $rc-tint;
+    color: $rc-accent;
+
+    .pgn__icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+.recording-voices__step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.recording-voices__step-title {
+    color: brand.$color-espresso;
+    font-size: 0.9375rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+}
+
+.recording-voices__step-note {
     color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    line-height: 1.45;
     text-wrap: pretty;
 }
 
@@ -2296,6 +2344,81 @@ $step-line: 2px;
     @media (pointer: coarse) {
         width: 2.25rem;
         height: 2.25rem;
+    }
+}
+
+// "Listen to samples 2 and 3 too": when a voice's first sample starts, the first few times, over its mark 2, and
+// its other marks pulse. Bolder than the 2× hint (saffron, larger, lifted) since a sample missed can be a voice
+// tagged wrong; espresso on saffron reads at 7:1. It lets clicks through and stays inside the card: past the
+// lane's middle it opens to the left.
+.recording-voices__nudge {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: -6px;
+    z-index: 4;
+    padding: 6px 12px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-saffron;
+    box-shadow: 0 4px 14px color.change(brand.$color-espresso, $alpha: 0.18);
+    color: brand.$color-espresso;
+    font-size: 0.875rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: recording-hint-in 220ms brand.$ease-out both;
+
+    // Points down at mark 2.
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 14px;
+        border: 6px solid transparent;
+        border-top-color: brand.$color-saffron;
+    }
+
+    &--end {
+        right: -6px;
+        left: auto;
+
+        &::after {
+            right: 14px;
+            left: auto;
+        }
+    }
+
+    &--leaving {
+        animation: recording-hint-out 130ms ease-in both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-name: recording-upload-fade;
+
+        &--leaving {
+            animation-name: recording-hint-fade-out;
+        }
+    }
+}
+
+// The marks the hint is about: a saffron ring that pulses out three times; held still for less motion.
+.recording-voices__pin--beckon {
+    border-color: brand.$color-saffron;
+    animation: recording-pin-beckon 1.1s ease-out 3;
+
+    @media (prefers-reduced-motion: reduce) {
+        box-shadow: 0 0 0 3px color.change(brand.$color-saffron, $alpha: 0.45);
+        animation: none;
+    }
+}
+
+@keyframes recording-pin-beckon {
+    from {
+        box-shadow: 0 0 0 0 color.change(brand.$color-saffron, $alpha: 0.7);
+    }
+
+    to {
+        box-shadow: 0 0 0 10px color.change(brand.$color-saffron, $alpha: 0);
     }
 }
 
