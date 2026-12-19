@@ -2186,49 +2186,95 @@ $step-line: 2px;
     line-height: 1.5;
 }
 
-// The voice's samples, by number, joined like a switch: a press plays one, and the play button keeps to it.
-.recording-voices__samples {
+// A voice's lane with its samples on it.
+.recording-voices__track {
+    position: relative;
+}
+
+// The samples, numbered, on the lane where each was cut from: a press plays one, and the play button keeps to it.
+// Only the marks take presses; the lane between them doesn't.
+.recording-voices__pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    // No places to put them (no timeline): a row of their own, or at the start of a lane still loading.
+    &--row {
+        position: static;
+        display: flex;
+        pointer-events: auto;
+    }
+
+    &--start {
+        position: absolute;
+        inset: 50% auto auto 0;
+        transform: translateY(-50%);
+    }
+}
+
+// Samples close together sit side by side, joined like a switch; at either end of the lane they stay inside it.
+.recording-voices__pin-group {
+    position: absolute;
+    top: 50%;
+    z-index: 0;
     display: flex;
-    align-items: center;
-    margin-top: brand.$spacing-2;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+
+    // A gap through the lane where the marks sit, a little higher than the lane (its bars have round ends), so its
+    // bars don't show round them.
+    &::before {
+        content: "";
+        position: absolute;
+        top: calc(50% - 22px);
+        right: -3px;
+        bottom: calc(50% - 22px);
+        left: -3px;
+        z-index: -1;
+        background: brand.$color-white;
+    }
+
+    &--start {
+        transform: translate(0, -50%);
+    }
+
+    &--end {
+        transform: translate(-100%, -50%);
+    }
 }
 
-.recording-voices__samples-label {
-    margin-right: brand.$spacing-2;
-    color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-}
-
-.recording-voices__sample {
+.recording-voices__pin {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 1.625rem;
+    height: 1.625rem;
     padding: 0;
     border: 1px solid $rc-line-strong;
+    border-radius: brand.$border-radius-sm + 2;
     background: brand.$color-white;
     color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
+    font-size: 0.8125rem;
     font-weight: brand.$font-weight-medium;
     font-variant-numeric: lining-nums tabular-nums;
     cursor: pointer;
-    transition: background-color brand.$interaction-transition, color brand.$interaction-transition;
+    transition: background-color brand.$interaction-transition, color brand.$interaction-transition,
+        border-color brand.$interaction-transition;
 
     & + & {
         margin-left: -1px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
     }
 
-    &:nth-child(2) { // the first one, after the label
-        border-radius: brand.$border-radius-sm + 2 0 0 (brand.$border-radius-sm + 2);
-    }
-
-    &:last-child {
-        border-radius: 0 (brand.$border-radius-sm + 2) (brand.$border-radius-sm + 2) 0;
+    &:has(+ &) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
     }
 
     &:hover {
+        border-color: $rc-accent;
         background: $rc-wash;
         color: $rc-accent;
     }
@@ -2248,15 +2294,16 @@ $step-line: 2px;
     }
 
     @media (pointer: coarse) {
-        width: brand.$minimum-touch-target;
-        height: brand.$minimum-touch-target;
+        width: 2.25rem;
+        height: 2.25rem;
     }
 }
 
-// Under a voice's samples: tag each sample on its own, or go back to one answer for the voice.
+// Under the answers it changes: tag each sample on its own, or go back to one answer for the voice.
 .recording-voices__each-toggle.btn-link {
+    align-self: flex-start;
     min-height: 2rem;
-    margin-top: brand.$spacing-1;
+    margin-top: -(brand.$spacing-1);
     padding: 0;
     font-size: brand.$font-size-caption;
     text-align: left;
