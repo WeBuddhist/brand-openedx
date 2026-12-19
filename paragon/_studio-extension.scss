@@ -2133,8 +2133,10 @@ $step-line: 2px;
     cursor: pointer;
     transition: background-color brand.$interaction-transition, transform 160ms brand.$ease-out;
 
-    &::before {
-        content: "" !important; // the brand takes it off pressed buttons
+    // On ::after: the brand takes ::before off a button while it is pressed or focused by a click, and a play button
+    // is pressed for as long as it is held down for double speed.
+    &::after {
+        content: "";
         position: absolute;
         inset: 0;
         border-radius: 50%;
@@ -2352,6 +2354,80 @@ $step-line: 2px;
     font-weight: brand.$font-weight-semibold;
     font-variant-numeric: tabular-nums;
     line-height: 1;
+}
+
+// A play button and the hint that can show over it.
+.recording-voices__hold {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+
+// "Hold for 2× speed": a small dark label over the play button that has just started a sample, the first few times,
+// for a few seconds. It lets clicks through, starts at the button's left edge so it stays inside the card, and goes
+// quicker than it came. With less motion asked for, it only fades.
+.recording-voices__hint {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-espresso;
+    color: brand.$color-white;
+    font-size: 0.8125rem;
+    font-weight: brand.$font-weight-medium;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: recording-hint-in 200ms brand.$ease-out both;
+
+    // Points down at the middle of the button's ▶.
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: var(--recording-hint-arrow, 17px);
+        border: 5px solid transparent;
+        border-top-color: brand.$color-espresso;
+    }
+
+    &--leaving {
+        animation: recording-hint-out 130ms ease-in both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-name: recording-upload-fade;
+
+        &--leaving {
+            animation-name: recording-hint-fade-out;
+        }
+    }
+
+    // Over a sample's "▶ Sample n", whose ▶ is at its left end.
+    .recording-voices__each-sample & {
+        --recording-hint-arrow: 8px;
+    }
+}
+
+@keyframes recording-hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes recording-hint-out {
+    to {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes recording-hint-fade-out {
+    to {
+        opacity: 0;
+    }
 }
 
 // Where the voice speaks: its sound on a thin line that runs through the whole recording.
@@ -2638,9 +2714,10 @@ $transcript-gutter: 20px; // beside the text, inside a line's own colour: the ma
     width: brand.$minimum-touch-target;
     height: brand.$minimum-touch-target;
 
-    // A long recording takes a moment to load: a ring turns round the button until it is heard.
-    &--loading::before {
-        content: "" !important; // the brand takes it off pressed buttons
+    // A long recording takes a moment to load: a ring turns round the button until it is heard. On ::after, as the
+    // brand takes ::before off a button focused by a click (and this button has just been clicked).
+    &--loading::after {
+        content: "";
         position: absolute;
         inset: -5px;
         border: 2px solid $rc-tint-strong;
