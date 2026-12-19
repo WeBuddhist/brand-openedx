@@ -2285,6 +2285,7 @@ $step-line: 2px;
     text-wrap: pretty;
 }
 
+// More room between samples once each one's answers go under its name, so they are seen to belong to it.
 .recording-voices__each-list {
     display: flex;
     flex-direction: column;
@@ -2292,6 +2293,10 @@ $step-line: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
+
+    @media (max-width: 600px) {
+        gap: brand.$spacing-4;
+    }
 }
 
 // The answers wrap under the sample's name rather than shrink; on a phone they go under it, two by two.
@@ -2312,7 +2317,8 @@ $step-line: 2px;
 .recording-voices__each-play {
     @extend %recording-play-pill;
     flex: none;
-    min-width: 5.75rem;
+    justify-content: center;
+    min-width: 6.25rem;
     min-height: 2rem;
     font-weight: brand.$font-weight-medium;
 
@@ -2323,6 +2329,29 @@ $step-line: 2px;
     @media (pointer: coarse) {
         min-height: brand.$minimum-touch-target;
     }
+
+    // In the place of ▶, as wide, so the name doesn't move.
+    .recording-voices__fast {
+        min-width: 18px;
+        margin-right: 2px;
+        text-align: center;
+    }
+}
+
+// Held down, a play button plays twice as fast: a long press must not select text or open the phone's menu instead.
+.recording-voices__play,
+.recording-voices__each-play {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
+// "2×" in the place of ▶ while the button is held down.
+.recording-voices__fast {
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-semibold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
 
 // Where the voice speaks: its sound on a thin line that runs through the whole recording.
