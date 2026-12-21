@@ -684,6 +684,34 @@ $recording-seek-handle: 10px;
     }
 }
 
+// The same short answers in less room, for a line of their own: lower, closer, a smaller dot.
+.recording-choice--inline.recording-choice--compact {
+    .recording-choice__cards {
+        gap: 6px;
+    }
+
+    .recording-choice__card:not(:has(.recording-choice__help)) {
+        gap: 6px;
+        min-height: 2.25rem;
+        padding: 0 brand.$spacing-2;
+
+        @media (pointer: coarse) {
+            min-height: brand.$minimum-touch-target;
+        }
+    }
+
+    .recording-choice__title {
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .recording-choice__card .recording-radio {
+        width: 16px;
+        min-width: 16px;
+        height: 16px;
+    }
+}
+
 .recording-choice__icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -2005,12 +2033,60 @@ $step-line: 2px;
 
 .recording-voices__title {
     @extend %recording-screen-title;
-    margin-bottom: 6px;
 }
 
-.recording-voices__intro {
-    margin: 0;
+// Under the title, what to do in a few words each: side by side when there is room, one under the other on a
+// phone. Each step's icon sits in the play button's tint, its name over a softer note.
+.recording-voices__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: brand.$spacing-3 brand.$spacing-6;
+    margin: brand.$spacing-4 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recording-voices__step {
+    display: flex;
+    align-items: flex-start;
+    gap: brand.$spacing-3;
+}
+
+.recording-voices__step-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: $rc-tint;
+    color: $rc-accent;
+
+    .pgn__icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+.recording-voices__step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.recording-voices__step-title {
+    color: brand.$color-espresso;
+    font-size: 0.9375rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+}
+
+.recording-voices__step-note {
     color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    line-height: 1.45;
     text-wrap: pretty;
 }
 
@@ -2105,8 +2181,10 @@ $step-line: 2px;
     cursor: pointer;
     transition: background-color brand.$interaction-transition, transform 160ms brand.$ease-out;
 
-    &::before {
-        content: "" !important; // the brand takes it off pressed buttons
+    // On ::after: the brand takes ::before off a button while it is pressed or focused by a click, and a play button
+    // is pressed for as long as it is held down for double speed.
+    &::after {
+        content: "";
         position: absolute;
         inset: 0;
         border-radius: 50%;
@@ -2156,49 +2234,100 @@ $step-line: 2px;
     line-height: 1.5;
 }
 
-// The voice's samples, by number, joined like a switch: a press plays one, and the play button keeps to it.
-.recording-voices__samples {
+// A voice's lane with its samples on it.
+.recording-voices__track {
+    position: relative;
+}
+
+// The samples, numbered, on the lane where each was cut from: a press plays one, and the play button keeps to it.
+// Only the marks take presses; the lane between them doesn't.
+.recording-voices__pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    // No places to put them (no timeline): a row of their own, or at the start of a lane still loading.
+    &--row {
+        position: static;
+        display: flex;
+        pointer-events: auto;
+    }
+
+    &--start {
+        position: absolute;
+        inset: 50% auto auto 0;
+        transform: translateY(-50%);
+    }
+}
+
+// Samples close together sit side by side, joined like a switch; at either end of the lane they stay inside it.
+.recording-voices__pin-group {
+    position: absolute;
+    top: 50%;
+    z-index: 0;
     display: flex;
-    align-items: center;
-    margin-top: brand.$spacing-2;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+
+    // A gap through the lane where the marks sit, a little higher than the lane (its bars have round ends), so its
+    // bars don't show round them.
+    &::before {
+        content: "";
+        position: absolute;
+        top: calc(50% - 22px);
+        right: -3px;
+        bottom: calc(50% - 22px);
+        left: -3px;
+        z-index: -1;
+        background: brand.$color-white;
+    }
+
+    &--start {
+        transform: translate(0, -50%);
+    }
+
+    &--end {
+        transform: translate(-100%, -50%);
+    }
+
+    // The group with the samples hint over the others, so their gaps don't cut white boxes out of its shadow.
+    &:has(.recording-voices__nudge) {
+        z-index: 1;
+    }
 }
 
-.recording-voices__samples-label {
-    margin-right: brand.$spacing-2;
-    color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
-}
-
-.recording-voices__sample {
+.recording-voices__pin {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 1.625rem;
+    height: 1.625rem;
     padding: 0;
     border: 1px solid $rc-line-strong;
+    border-radius: brand.$border-radius-sm + 2;
     background: brand.$color-white;
     color: $rc-text-soft;
-    font-size: brand.$font-size-caption;
+    font-size: 0.8125rem;
     font-weight: brand.$font-weight-medium;
     font-variant-numeric: lining-nums tabular-nums;
     cursor: pointer;
-    transition: background-color brand.$interaction-transition, color brand.$interaction-transition;
+    transition: background-color brand.$interaction-transition, color brand.$interaction-transition,
+        border-color brand.$interaction-transition;
 
     & + & {
         margin-left: -1px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
     }
 
-    &:nth-child(2) { // the first one, after the label
-        border-radius: brand.$border-radius-sm + 2 0 0 (brand.$border-radius-sm + 2);
-    }
-
-    &:last-child {
-        border-radius: 0 (brand.$border-radius-sm + 2) (brand.$border-radius-sm + 2) 0;
+    &:has(+ &) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
     }
 
     &:hover {
+        border-color: $rc-accent;
         background: $rc-wash;
         color: $rc-accent;
     }
@@ -2218,8 +2347,97 @@ $step-line: 2px;
     }
 
     @media (pointer: coarse) {
-        width: brand.$minimum-touch-target;
-        height: brand.$minimum-touch-target;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+}
+
+// "Listen to samples 2 and 3 too": when a voice's first sample starts, the first few times, over its mark 2, and
+// its other marks pulse. Bolder than the 2× hint (saffron, larger, lifted) since a sample missed can be a voice
+// tagged wrong; espresso on saffron reads at 7:1. It lets clicks through and stays inside the card: past the
+// lane's middle it opens to the left.
+.recording-voices__nudge {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: -6px;
+    z-index: 4;
+    padding: 6px 12px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-saffron;
+    box-shadow: 0 4px 14px color.change(brand.$color-espresso, $alpha: 0.18);
+    color: brand.$color-espresso;
+    font-size: 0.875rem;
+    font-weight: brand.$font-weight-semibold;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: recording-hint-in 220ms brand.$ease-out both;
+
+    // Points down at mark 2.
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 14px;
+        border: 6px solid transparent;
+        border-top-color: brand.$color-saffron;
+    }
+
+    &--end {
+        right: -6px;
+        left: auto;
+
+        &::after {
+            right: 14px;
+            left: auto;
+        }
+    }
+
+    &--leaving {
+        animation: recording-hint-out 130ms ease-in both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-name: recording-upload-fade;
+
+        &--leaving {
+            animation-name: recording-hint-fade-out;
+        }
+    }
+}
+
+// The marks the hint is about: a saffron ring that pulses out three times; held still for less motion.
+.recording-voices__pin--beckon {
+    border-color: brand.$color-saffron;
+    animation: recording-pin-beckon 1.1s ease-out 3;
+
+    @media (prefers-reduced-motion: reduce) {
+        box-shadow: 0 0 0 3px color.change(brand.$color-saffron, $alpha: 0.45);
+        animation: none;
+    }
+}
+
+@keyframes recording-pin-beckon {
+    from {
+        box-shadow: 0 0 0 0 color.change(brand.$color-saffron, $alpha: 0.7);
+    }
+
+    to {
+        box-shadow: 0 0 0 10px color.change(brand.$color-saffron, $alpha: 0);
+    }
+}
+
+// Under the answers it changes: tag each sample on its own, or go back to one answer for the voice.
+.recording-voices__each-toggle.btn-link {
+    align-self: flex-start;
+    min-height: 2rem;
+    margin-top: -(brand.$spacing-1);
+    padding: 0;
+    font-size: brand.$font-size-caption;
+    text-align: left;
+
+    @media (pointer: coarse) {
+        min-height: brand.$minimum-touch-target;
     }
 }
 
@@ -2228,6 +2446,163 @@ $step-line: 2px;
     flex-direction: column;
     gap: brand.$spacing-3;
     min-width: 0;
+}
+
+// A voice whose samples don't all sound alike: a line for each sample, ▶ to hear it, then its answers.
+.recording-voices__each {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+}
+
+.recording-voices__each-help {
+    margin: 0;
+    color: $rc-text-soft;
+    font-size: brand.$font-size-caption;
+    text-wrap: pretty;
+}
+
+// More room between samples once each one's answers go under its name, so they are seen to belong to it.
+.recording-voices__each-list {
+    display: flex;
+    flex-direction: column;
+    gap: brand.$spacing-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 600px) {
+        gap: brand.$spacing-4;
+    }
+}
+
+// The answers wrap under the sample's name rather than shrink; on a phone they go under it, two by two.
+.recording-voices__each-sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-2 brand.$spacing-3;
+
+    > .recording-choice {
+        flex: 1 1 24rem;
+        min-width: 0;
+    }
+}
+
+// The sample's name with ▶, like the times on the transcript: filled while it is heard.
+// As wide for every sample, so their answers line up from one sample to the next.
+.recording-voices__each-play {
+    @extend %recording-play-pill;
+    flex: none;
+    justify-content: center;
+    min-width: 6.25rem;
+    min-height: 2rem;
+    font-weight: brand.$font-weight-medium;
+
+    &--active {
+        @include recording-play-pill-active;
+    }
+
+    @media (pointer: coarse) {
+        min-height: brand.$minimum-touch-target;
+    }
+
+    // In the place of ▶, as wide, so the name doesn't move.
+    .recording-voices__fast {
+        min-width: 18px;
+        margin-right: 2px;
+        text-align: center;
+    }
+}
+
+// Held down, a play button plays twice as fast: a long press must not select text or open the phone's menu instead.
+.recording-voices__play,
+.recording-voices__each-play {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
+// "2×" in the place of ▶ while the button is held down.
+.recording-voices__fast {
+    font-size: brand.$font-size-caption;
+    font-weight: brand.$font-weight-semibold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+// A play button and the hint that can show over it.
+.recording-voices__hold {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+
+// "Hold for 2× speed": a small dark label over the play button that has just started a sample, the first few times,
+// for a few seconds. It lets clicks through, starts at the button's left edge so it stays inside the card, and goes
+// quicker than it came. With less motion asked for, it only fades.
+.recording-voices__hint {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-espresso;
+    color: brand.$color-white;
+    font-size: 0.8125rem;
+    font-weight: brand.$font-weight-medium;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: recording-hint-in 200ms brand.$ease-out both;
+
+    // Points down at the middle of the button's ▶.
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: var(--recording-hint-arrow, 17px);
+        border: 5px solid transparent;
+        border-top-color: brand.$color-espresso;
+    }
+
+    &--leaving {
+        animation: recording-hint-out 130ms ease-in both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-name: recording-upload-fade;
+
+        &--leaving {
+            animation-name: recording-hint-fade-out;
+        }
+    }
+
+    // Over a sample's "▶ Sample n", whose ▶ is at its left end.
+    .recording-voices__each-sample & {
+        --recording-hint-arrow: 8px;
+    }
+}
+
+@keyframes recording-hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes recording-hint-out {
+    to {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes recording-hint-fade-out {
+    to {
+        opacity: 0;
+    }
 }
 
 // Where the voice speaks: its sound on a thin line that runs through the whole recording.
@@ -2514,9 +2889,10 @@ $transcript-gutter: 20px; // beside the text, inside a line's own colour: the ma
     width: brand.$minimum-touch-target;
     height: brand.$minimum-touch-target;
 
-    // A long recording takes a moment to load: a ring turns round the button until it is heard.
-    &--loading::before {
-        content: "" !important; // the brand takes it off pressed buttons
+    // A long recording takes a moment to load: a ring turns round the button until it is heard. On ::after, as the
+    // brand takes ::before off a button focused by a click (and this button has just been clicked).
+    &--loading::after {
+        content: "";
         position: absolute;
         inset: -5px;
         border: 2px solid $rc-tint-strong;
