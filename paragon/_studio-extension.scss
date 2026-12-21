@@ -2289,6 +2289,11 @@ $step-line: 2px;
     &--end {
         transform: translate(-100%, -50%);
     }
+
+    // The group with the samples hint over the others, so their gaps don't cut white boxes out of its shadow.
+    &:has(.recording-voices__nudge) {
+        z-index: 1;
+    }
 }
 
 .recording-voices__pin {
