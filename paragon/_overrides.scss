@@ -220,3 +220,13 @@ button {
   justify-content: center !important;
   align-items: center !important;
 }
+
+// Letter-spacing pulls Tibetan stacks and Chinese characters apart and looks too
+// wide in Vietnamese, so turn it off for those languages only.
+// :lang(zh) also matches zh-cn, zh-hans, etc.
+// Needs <html lang> to be the active language: set by the mfe_html_lang Tutor plugin.
+:lang(bo),
+:lang(zh),
+:lang(vi) {
+    letter-spacing: 0 !important;
+}

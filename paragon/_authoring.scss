@@ -6,6 +6,8 @@
 //   4. Advanced settings values
 //   5. Studio header
 //   6. Empty course outline ("Create with a tool" menu)
+//   7. Course outline card titles (section, subsection, unit) and the unit
+//      page's authored names
 @use "./variables" as brand;
 
 
@@ -1518,6 +1520,146 @@
         content: "";
         flex: 1;
         border-top: 1px solid brand.$color-dusk;
+    }
+}
+
+// Above an outline that has sections: "Keep building your course" and one
+// "Use a tool" button whose menu (the same .create-tools-menu items) lists the
+// tools that keep building it (src/plugin-slots/CourseOutlineToolsSlot).
+// A flat parchment panel in the brand's warm tones (like the empty outline's
+// box and the menu itself), so it reads as a toolbar above the section cards
+// rather than as one more card: no shadow, a hairline border, and the tools'
+// sparkle in the same tinted square as the menu items.
+.outline-tools-banner {
+    border: 1px solid brand.$color-dusk !important;
+    border-radius: brand.$border-radius-lg !important;
+    background: brand.$color-parchment !important;
+    box-shadow: none !important;
+}
+
+.outline-tools-banner__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: brand.$spacing-3 brand.$spacing-4;
+    padding: brand.$spacing-4 brand.$spacing-6 !important;
+}
+
+.outline-tools-banner__icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border-radius: brand.$border-radius-md;
+    background: brand.$color-sand;
+    color: brand.$color-deep-saffron;
+}
+
+.outline-tools-banner__text {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.outline-tools-banner__title {
+    color: brand.$color-espresso;
+    font-family: brand.$font-family-brand-ui;
+    font-size: brand.$font-size-h4;
+    font-weight: brand.$font-weight-semibold;
+    line-height: brand.$line-height-h4;
+}
+
+.outline-tools-banner__subtitle {
+    color: brand.$text-color-muted;
+    font-family: brand.$font-family-brand-ui;
+    font-size: brand.$font-size-caption;
+    line-height: brand.$line-height-caption;
+}
+
+// The button keeps to the right; on a narrow screen it goes under the text.
+.outline-tools-banner__menu {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+
+// ============================================================================
+// 7. Course outline card titles
+// ============================================================================
+
+// Course-authored section, subsection, and unit titles are 1-line clamped
+// (.truncate-1-line) inside .item-card-header__title-btn (height: 1.5rem) with
+// headings line-height (~1.2), which clips tall scripts such as Tibetan.
+// #root lifts specificity above frontend-app-authoring's later-loaded card CSS.
+#root {
+    .item-card-header .item-card-header__title-btn {
+        height: auto;
+    }
+
+    .section-card .section-card-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+        line-height: 2;
+    }
+
+    .subsection-card .subsection-card-title,
+    .unit-card .unit-card-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+        line-height: 1.9;
+    }
+
+    // Creator-authored text inputs and rich editors use Jomolhari for Tibetan.
+    input[type="text"],
+    textarea,
+    [contenteditable="true"] {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+    }
+
+    // Placeholders are interface text, so Noto Serif Tibetan.
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+        font-family: brand.$font-family-brand-ui;
+    }
+
+    // Unit page: the unit's name (a heading, so the display face for Latin)
+    // and the sidebar title, which shows the same name.
+    [data-testid="unit-header-title"],
+    .course-unit-sidebar-header-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-display;
+    }
+
+    // Unit page: section and subsection names in the breadcrumbs and their
+    // menus, and unit names in the unit tabs' menu. All sit in buttons, so
+    // the UI face for Latin.
+    .sub-header-breadcrumbs .text-gray-700,
+    .sub-header-breadcrumbs .dropdown-item,
+    .sequence-navigation-dropdown .unit-title {
+        font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
+    }
+
+    .sub-header-title {
+        font-weight: 350;
+        line-height: 1.6;
+
+        .sub-header-title-subtitle {
+            display: block;
+            margin-bottom: brand.$spacing-1;
+            line-height: 1.6;
+        }
+    }
+
+    // Pages like Schedule & Details render <header><span class="small">...</span><h2>...</h2></header>
+    // instead of SubHeader's .sub-header-title.
+    header > span.small:has(+ h2) {
+        display: block;
+        line-height: 1.6;
+    }
+
+    header > span.small + h2 {
+        margin-top: brand.$spacing-3;
+        font-weight: 350;
+        line-height: 1.6;
     }
 }
 

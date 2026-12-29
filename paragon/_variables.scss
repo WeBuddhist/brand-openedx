@@ -74,6 +74,10 @@ $ghost-hover-bg: rgba($color-dharma-teal, 0.08);
 $ghost-active-bg: rgba($color-dharma-teal, 0.16);
 $interaction-transition: 150ms ease-out;
 
+// Curves for things that move (the one above is for colours). Strong, so a short move still feels deliberate.
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1); // arriving, and answering a press
+$ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); // moving from one place on the screen to another
+
 // Status colors
 $success-bg: #E8F5EC;
 $success-text: #1A5C2A;
@@ -97,7 +101,7 @@ $danger-bg: $error-bg;
 $font-family-noto-serif-tibetan: 'Noto Serif Tibetan';
 $font-family-jomolhari: 'Jomolhari';
 $font-family-literata: 'Literata';
-$font-family-brand-display: "Cormorant Garamond", $font-family-jomolhari, Georgia, serif;
+$font-family-brand-display: "Cormorant Garamond", $font-family-noto-serif-tibetan, Georgia, serif;
 $font-family-brand-ui: "DM Sans", $font-family-noto-serif-tibetan, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-family-sans-serif: $font-family-noto-serif-tibetan, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-family-base: $font-family-sans-serif;

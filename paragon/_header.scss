@@ -767,8 +767,9 @@ $nav-underline-radius: 2px;
 // consonant clusters and vowel signs are already visually tall for their
 // nominal font-size, so that synthetic bold was pushing marks taller than
 // `.nav-course-title`'s line-height, clipped by the `overflow: hidden` above.
+.nav-course-title .course-title .course-title-tibetan,
 .course-title-tibetan {
-  font-family: brand.$font-family-jomolhari, serif;
+  font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui !important;
   font-size: 1em;
   font-weight: normal;
 }

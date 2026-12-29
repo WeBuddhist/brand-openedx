@@ -20,5 +20,6 @@
 }
 
 .studio-header .course-title-lockup [data-testid="course-title"] {
+    font-family: brand.$font-family-jomolhari, brand.$font-family-brand-ui;
     line-height: brand.$spacing-8 + brand.$spacing-2;
 }
