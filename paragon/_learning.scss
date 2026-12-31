@@ -1282,9 +1282,10 @@ body .pgn__checkpoint {
         font-size: brand.$font-size-caption;
         font-weight: brand.$font-weight-medium;
 
+        // Saffron, as the icons on the theme's Bookmarks page.
         .pgn__icon,
         .text-primary {
-            color: brand.$secondary !important;
+            color: brand.$accent !important;
         }
 
         &:hover:not(:disabled) {
